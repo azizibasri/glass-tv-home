@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="text">#FFFFFFFF</color>
+    <color name="text_dim">#B3FFFFFF</color>
+    <color name="shadow">#99000000</color>
+    <color name="dock_fill">#38FFFFFF</color>
+    <color name="dock_stroke">#40FFFFFF</color>
+    <color name="sheet">#D9141418</color>
+    <color name="field">#26FFFFFF</color>
+</resources>

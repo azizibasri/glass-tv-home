@@ -120,3 +120,13 @@ Pada skrin utama TV:
 1. Halakan remote ke butang **Settings (ikon gear ⚙️)**.
 2. Pilih **`🔄 Check for Updates`**.
 3. TV akan menyemak versi terkini dari pelayan secara automatik. Jika ada versi baharu, tekan butang **Muat Turun & Pasang** untuk mengemas kini tanpa hilang sebarang tetapan atau susunan aplikasi anda!
+
+---
+
+### 3. 💻 Glass Pad (For Android tablets, e.g. Xiaomi Pad 7)
+A light, desktop-style Home screen for tablets: a clock, a floating Dock, and every app sorted into sections.
+Not for TVs. Install and undo steps: [`tablet/README.md`](../tablet/README.md).
+
+* **APK file**: [`glass-pad-home.apk`](glass-pad-home.apk)
+* **Version**: `v1.0.0` (~32 KB)
+* **Compatibility**: Android 8.0 or newer (API 26+), tablets
