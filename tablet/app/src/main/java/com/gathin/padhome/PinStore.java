@@ -5,50 +5,44 @@ import android.content.SharedPreferences;
 import android.text.TextUtils;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
-/** The Dock's apps, in order, kept in SharedPreferences. */
-final class DockStore {
-    static final int MAX = 10;
-
-    // First run: the Dock gets the first of these that are installed.
-    private static final String[] DEFAULTS = {
-            "com.android.chrome", "com.google.android.gm", "com.whatsapp", "com.google.android.youtube",
-            "com.miui.gallery", "com.google.android.apps.photos", "com.android.camera", "com.miui.notes",
-            "com.spotify.music", "com.netflix.mediaclient", "com.android.vending", "com.android.settings",
-    };
-    private static final int DEFAULT_COUNT = 7;
-
+/** An ordered list of pinned apps (the Dock, or the desktop), kept in SharedPreferences. */
+final class PinStore {
+    final int max;
     private final SharedPreferences prefs;
     private final List<String> keys = new ArrayList<>();
 
-    DockStore(Context context) {
-        prefs = context.getSharedPreferences("dock", Context.MODE_PRIVATE);
+    PinStore(Context context, String name, int max) {
+        this.max = max;
+        prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE);
         String saved = prefs.getString("keys", null);
         if (saved != null && !saved.isEmpty()) {
             for (String k : saved.split("\\|")) if (!k.isEmpty()) keys.add(k);
         }
     }
 
-    boolean initialised() {
-        return prefs.contains("keys");
-    }
-
-    /** On first run, fills the Dock from DEFAULTS (or the first apps) once apps are known. */
-    void seedIfNeeded(List<AppRepository.App> apps) {
-        if (initialised() || apps.isEmpty()) return;
-        for (String pkg : DEFAULTS) {
-            if (keys.size() >= DEFAULT_COUNT) break;
+    /**
+     * On first run only: takes up to {@code count} installed apps from {@code defaults} (package names, in
+     * order), skipping {@code exclude}, then tops up to {@code minFill} with the first apps.
+     */
+    void seedIfNeeded(List<AppRepository.App> apps, String[] defaults, int count, int minFill,
+            Collection<String> exclude) {
+        if (prefs.contains("keys") || apps.isEmpty()) return;
+        for (String pkg : defaults) {
+            if (keys.size() >= count) break;
             for (AppRepository.App a : apps) {
-                if (a.component.getPackageName().equals(pkg) && !keys.contains(a.key)) {
+                if (a.component.getPackageName().equals(pkg) && !keys.contains(a.key)
+                        && !exclude.contains(a.key)) {
                     keys.add(a.key);
                     break;
                 }
             }
         }
         for (AppRepository.App a : apps) {
-            if (keys.size() >= 4) break;
-            if (!keys.contains(a.key)) keys.add(a.key);
+            if (keys.size() >= minFill) break;
+            if (!keys.contains(a.key) && !exclude.contains(a.key)) keys.add(a.key);
         }
         save();
     }
@@ -63,7 +57,7 @@ final class DockStore {
 
     boolean add(String key) {
         if (keys.contains(key)) return true;
-        if (keys.size() >= MAX) return false;
+        if (keys.size() >= max) return false;
         keys.add(key);
         save();
         return true;

@@ -1,15 +1,17 @@
 # Glass Pad: a desktop-style Home screen for Android tablets
 
-A small Home screen app (about 32 KB) for Android tablets, first made for the Xiaomi Pad 7 (HyperOS). It is a
+A small Home screen app (about 33 KB) for Android tablets, first made for the Xiaomi Pad 7 (HyperOS). It is a
 separate app from Glass TV Home, which is for TVs.
 
-- **Desktop**: a large clock and the date over your own wallpaper, and a floating, frosted **Dock** at the bottom.
+- **Desktop**: a large clock and the date over your own wallpaper, your **pinned apps** in rows of up to eight
+  (up to 16), and a floating, frosted **Dock** at the bottom.
 - **All apps**: swipe up anywhere, or tap the grid icon at the right end of the Dock. Every app is sorted
   into sections (Internet, Social & Messages, Watch & Listen, Photos & Camera, Work & Productivity, News &
   Reading, Maps & Travel, Shopping & Money, Games, More apps, System & Tools), alphabetically inside each one.
   Type in the search box to find an app; the keyboard's Go key opens the first match. Swipe down or press
   Back to close it.
-- **Hold an app** to: Keep in Dock / Remove from Dock, Move left / right (in the Dock), App info, Uninstall.
+- **Hold an app** to: Keep in Dock / Remove from Dock, Add to Desktop / Remove from Desktop, Move left / right
+  (in the Dock or on the desktop), App info, Uninstall.
 - **Hold the empty desktop** to change the wallpaper or choose another Home app.
 - Smooth by design: no libraries, no background services, no network or internet permission. Icons are drawn
   once into small bitmaps, off the main thread, and the grid recycles its rows.

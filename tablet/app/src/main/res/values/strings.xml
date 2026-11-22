@@ -7,6 +7,9 @@
     <string name="no_results">No apps match</string>
     <string name="keep_in_dock">Keep in Dock</string>
     <string name="remove_from_dock">Remove from Dock</string>
+    <string name="add_to_desktop">Add to Desktop</string>
+    <string name="remove_from_desktop">Remove from Desktop</string>
+    <string name="desktop_full">The desktop is full</string>
     <string name="move_left">Move left</string>
     <string name="move_right">Move right</string>
     <string name="app_info">App info</string>

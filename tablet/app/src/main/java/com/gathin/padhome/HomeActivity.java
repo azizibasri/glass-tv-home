@@ -31,6 +31,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.PopupMenu;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
@@ -47,6 +48,21 @@ import java.util.concurrent.Executors;
 public class HomeActivity extends Activity implements GridAdapter.Listener {
 
     private static final long ANIM_MS = 220;
+    private static final int DOCK_MAX = 10, DESKTOP_MAX = 16, DESKTOP_COLS = 8;
+
+    // First run: the Dock and the desktop get the first of these that are installed.
+    private static final String[] DOCK_DEFAULTS = {
+            "com.android.chrome", "com.google.android.gm", "com.whatsapp", "com.google.android.youtube",
+            "com.miui.gallery", "com.google.android.apps.photos", "com.android.camera", "com.miui.notes",
+            "com.spotify.music", "com.netflix.mediaclient", "com.android.vending", "com.android.settings",
+    };
+    private static final String[] DESKTOP_DEFAULTS = {
+            "com.android.vending", "com.android.settings", "com.miui.notes", "com.google.android.calendar",
+            "com.xiaomi.calendar", "com.android.calendar", "com.google.android.apps.maps",
+            "com.google.android.apps.docs", "com.mi.android.globalFileexplorer",
+            "com.google.android.apps.nbu.files", "com.spotify.music", "com.netflix.mediaclient",
+            "com.miui.calculator", "com.android.deskclock", "com.miui.weather2", "com.miui.securitycenter",
+    };
     private static final DecelerateInterpolator EASE = new DecelerateInterpolator(2f);
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -55,11 +71,11 @@ public class HomeActivity extends Activity implements GridAdapter.Listener {
 
     private LauncherApps launcherApps;
     private UserManager userManager;
-    private DockStore dock;
+    private PinStore dock, pinned;
     private GridAdapter adapter;
 
     private View desktop, sheet, emptyText;
-    private LinearLayout dockRow;
+    private LinearLayout dockRow, desktopApps;
     private ListView grid;
     private EditText search;
 
@@ -70,7 +86,9 @@ public class HomeActivity extends Activity implements GridAdapter.Listener {
 
     private final LauncherApps.Callback appsChanged = new LauncherApps.Callback() {
         @Override public void onPackageRemoved(String pkg, UserHandle user) {
-            dock.removePackage(pkg, userManager.getSerialNumberForUser(user));
+            long serial = userManager.getSerialNumberForUser(user);
+            dock.removePackage(pkg, serial);
+            pinned.removePackage(pkg, serial);
             scheduleReload();
         }
         @Override public void onPackageAdded(String pkg, UserHandle user) { scheduleReload(); }
@@ -91,13 +109,18 @@ public class HomeActivity extends Activity implements GridAdapter.Listener {
 
         launcherApps = getSystemService(LauncherApps.class);
         userManager = getSystemService(UserManager.class);
-        dock = new DockStore(this);
+        dock = new PinStore(this, "dock", DOCK_MAX);
+        pinned = new PinStore(this, "desktop", DESKTOP_MAX);
         iconPx = dp(60);
         dockIconPx = dp(56);
 
         desktop = findViewById(R.id.desktop);
         sheet = findViewById(R.id.sheet);
         dockRow = findViewById(R.id.dock);
+        desktopApps = findViewById(R.id.desktop_apps);
+        desktopApps.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol) main.post(this::renderDesktopApps);
+        });
         grid = findViewById(R.id.grid);
         search = findViewById(R.id.search);
         emptyText = findViewById(R.id.empty);
@@ -171,8 +194,10 @@ public class HomeActivity extends Activity implements GridAdapter.Listener {
             a.drawable = new BitmapDrawable(getResources(), a.icon);
             byKey.put(a.key, a);
         }
-        dock.seedIfNeeded(list);
+        dock.seedIfNeeded(list, DOCK_DEFAULTS, 7, 4, java.util.Collections.emptyList());
+        pinned.seedIfNeeded(list, DESKTOP_DEFAULTS, 8, 0, dock.keys());
         renderDock();
+        renderDesktopApps();
         adapter.setApps(list);
         updateEmpty();
     }
@@ -191,7 +216,7 @@ public class HomeActivity extends Activity implements GridAdapter.Listener {
             iv.setTag(app);
             iv.setOnClickListener(v -> launch(v, app));
             iv.setOnLongClickListener(v -> {
-                showAppMenu(v, app, true);
+                showAppMenu(v, app, dock);
                 return true;
             });
             dockRow.addView(iv);
@@ -210,6 +235,54 @@ public class HomeActivity extends Activity implements GridAdapter.Listener {
         all.setContentDescription(getString(R.string.all_apps));
         all.setOnClickListener(v -> openSheet());
         dockRow.addView(all);
+    }
+
+    // ---------------------------------------------------------------- desktop apps
+
+    /** Pinned apps on the desktop, in rows of up to eight, centred just above the Dock. */
+    private void renderDesktopApps() {
+        desktopApps.removeAllViews();
+        int width = desktopApps.getWidth() > 0 ? desktopApps.getWidth()
+                : getResources().getDisplayMetrics().widthPixels;
+        int cellW = dp(96);
+        int cols = Math.max(3, Math.min(DESKTOP_COLS, (width - dp(64)) / cellW));
+        LinearLayout row = null;
+        int inRow = 0;
+        for (String key : pinned.keys()) {
+            AppRepository.App app = byKey.get(key);
+            if (app == null || app.drawable == null) continue;
+            if (row == null || inRow == cols) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+                desktopApps.addView(row, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                inRow = 0;
+            }
+            TextView cell = new TextView(this);
+            cell.setLayoutParams(new LinearLayout.LayoutParams(cellW, dp(100)));
+            cell.setGravity(android.view.Gravity.CENTER_HORIZONTAL | android.view.Gravity.TOP);
+            cell.setPadding(dp(4), dp(6), dp(4), 0);
+            cell.setCompoundDrawablePadding(dp(7));
+            BitmapDrawable d = new BitmapDrawable(getResources(), app.icon);
+            d.setBounds(0, 0, dockIconPx, dockIconPx);
+            cell.setCompoundDrawables(null, d, null, null);
+            cell.setText(app.label);
+            cell.setContentDescription(app.label);
+            cell.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            cell.setTextColor(getColor(R.color.text));
+            cell.setShadowLayer(dp(4), 0, dp(1), getColor(R.color.shadow));
+            cell.setSingleLine(true);
+            cell.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            cell.setOnTouchListener(Press.INSTANCE);
+            cell.setOnClickListener(v -> launch(v, app));
+            cell.setOnLongClickListener(v -> {
+                showAppMenu(v, app, pinned);
+                return true;
+            });
+            row.addView(cell);
+            inRow++;
+        }
     }
 
     private ImageView dockIcon() {
@@ -373,7 +446,7 @@ public class HomeActivity extends Activity implements GridAdapter.Listener {
 
     @Override
     public void onAppLongClick(View v, AppRepository.App app) {
-        showAppMenu(v, app, false);
+        showAppMenu(v, app, null);
     }
 
     private void launch(View from, AppRepository.App app) {
@@ -389,19 +462,22 @@ public class HomeActivity extends Activity implements GridAdapter.Listener {
         }
     }
 
-    private void showAppMenu(View anchor, AppRepository.App app, boolean inDock) {
+    /** The hold menu. {@code from} is the Dock or desktop the app was held in, or null in All apps. */
+    private void showAppMenu(View anchor, AppRepository.App app, PinStore from) {
         anchor.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
         PopupMenu menu = new PopupMenu(this, anchor);
         Menu m = menu.getMenu();
         boolean docked = dock.contains(app.key);
+        boolean onDesktop = pinned.contains(app.key);
         m.add(0, 1, 0, docked ? R.string.remove_from_dock : R.string.keep_in_dock);
-        if (inDock) {
-            int i = dock.keys().indexOf(app.key);
-            if (i > 0) m.add(0, 2, 1, R.string.move_left);
-            if (i >= 0 && i < dock.keys().size() - 1) m.add(0, 3, 2, R.string.move_right);
+        m.add(0, 6, 1, onDesktop ? R.string.remove_from_desktop : R.string.add_to_desktop);
+        if (from != null) {
+            int i = from.keys().indexOf(app.key);
+            if (i > 0) m.add(0, 2, 2, R.string.move_left);
+            if (i >= 0 && i < from.keys().size() - 1) m.add(0, 3, 3, R.string.move_right);
         }
-        m.add(0, 4, 3, R.string.app_info);
-        if (!app.system) m.add(0, 5, 4, R.string.uninstall);
+        m.add(0, 4, 4, R.string.app_info);
+        if (!app.system) m.add(0, 5, 5, R.string.uninstall);
         menu.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1:
@@ -409,8 +485,13 @@ public class HomeActivity extends Activity implements GridAdapter.Listener {
                     else if (!dock.add(app.key)) toast(R.string.dock_full);
                     renderDock();
                     break;
-                case 2: dock.move(app.key, -1); renderDock(); break;
-                case 3: dock.move(app.key, 1); renderDock(); break;
+                case 6:
+                    if (onDesktop) pinned.remove(app.key);
+                    else if (!pinned.add(app.key)) toast(R.string.desktop_full);
+                    renderDesktopApps();
+                    break;
+                case 2: from.move(app.key, -1); renderDock(); renderDesktopApps(); break;
+                case 3: from.move(app.key, 1); renderDock(); renderDesktopApps(); break;
                 case 4:
                     try {
                         launcherApps.startAppDetailsActivity(app.component, app.user, null, null);

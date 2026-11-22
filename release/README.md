@@ -124,9 +124,9 @@ Pada skrin utama TV:
 ---
 
 ### 3. 💻 Glass Pad (For Android tablets, e.g. Xiaomi Pad 7)
-A light, desktop-style Home screen for tablets: a clock, a floating Dock, and every app sorted into sections.
+A light, desktop-style Home screen for tablets: a clock, pinned apps on the desktop, a floating Dock, and every app sorted into sections.
 Not for TVs. Install and undo steps: [`tablet/README.md`](../tablet/README.md).
 
 * **APK file**: [`glass-pad-home.apk`](glass-pad-home.apk)
-* **Version**: `v1.0.0` (~32 KB)
+* **Version**: `v1.1.0` (~33 KB, adds pinned apps on the desktop)
 * **Compatibility**: Android 8.0 or newer (API 26+), tablets
