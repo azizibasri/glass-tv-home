@@ -9,85 +9,122 @@ const PALETTE = {
   lala: { body: '#A9B8E8', dark: '#8C9DD6', belly: '#E6EBFF', inner: '#F5B5CF', mark: '#6D7FBF' },
 };
 
+let CHAR_SEQ = 0;
+const IRIS = { toto: '#8A5320', mimi: '#2C64B0', bobo: '#5A3520', kiki: '#4A2C16', lala: '#4B4598' };
+
 /**
- * A friend as an SVG string. mood: happy | wow | sleep | sad.
+ * A friend as a soft-shaded, 3D-looking SVG. mood: happy | wow | sleep | sad.
+ * Shading: radial gradients lit from the top left, contact shadows, glossy highlights.
  * The right arm is a separate group (.arm-r) so CSS can make it wave.
  */
 function charSVG(kind, mood) {
   const c = PALETTE[kind] || PALETTE.toto;
   mood = mood || 'happy';
+  const id = 'k' + (++CHAR_SEQ);
+  const g = (name) => `url(#${id}${name})`;
+  const lit = shade(c.body, 38), deep = shade(c.body, -30);
+  const defs = `<defs>
+    <radialGradient id="${id}b" cx=".36" cy=".28" r=".8"><stop offset="0" stop-color="${lit}"/><stop offset=".5" stop-color="${c.body}"/><stop offset="1" stop-color="${deep}"/></radialGradient>
+    <radialGradient id="${id}l" cx=".35" cy=".25" r=".85"><stop offset="0" stop-color="${shade(c.dark, 30)}"/><stop offset=".55" stop-color="${c.dark}"/><stop offset="1" stop-color="${shade(c.dark, -32)}"/></radialGradient>
+    <radialGradient id="${id}y" cx=".42" cy=".28" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="${c.belly}"/><stop offset="1" stop-color="${shade(c.belly, -16)}"/></radialGradient>
+    <radialGradient id="${id}i" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="${shade(c.inner, 30)}"/><stop offset="1" stop-color="${shade(c.inner, -22)}"/></radialGradient>
+    <radialGradient id="${id}e" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".75" stop-color="#F3F6FB"/><stop offset="1" stop-color="#C9D3E2"/></radialGradient>
+    <radialGradient id="${id}r" cx=".42" cy=".62" r=".6"><stop offset="0" stop-color="${shade(IRIS[kind] || '#5A3520', 45)}"/><stop offset=".55" stop-color="${IRIS[kind] || '#5A3520'}"/><stop offset="1" stop-color="#140D08"/></radialGradient>
+    <radialGradient id="${id}n" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#B0705A"/><stop offset=".6" stop-color="#5E2E1A"/><stop offset="1" stop-color="#2E140A"/></radialGradient>
+    <linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c.mark, 25)}"/><stop offset="1" stop-color="${shade(c.mark, -25)}"/></linearGradient>
+    <filter id="${id}f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter>
+    <filter id="${id}F" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>`;
+  const blur = g('f'), blurBig = g('F');
+
   let ears = '', extra = '', muzzle = '', back = '';
   if (kind === 'toto' || kind === 'bobo') {
-    ears = `<circle cx="52" cy="46" r="24" fill="${c.body}"/><circle cx="148" cy="46" r="24" fill="${c.body}"/>
-      <circle cx="52" cy="46" r="13" fill="${c.inner}"/><circle cx="148" cy="46" r="13" fill="${c.inner}"/>`;
+    ears = [52, 148].map((x) => `<circle cx="${x}" cy="46" r="25" fill="${g('b')}"/>
+      <circle cx="${x}" cy="47" r="14" fill="${g('i')}"/>
+      <ellipse cx="${x}" cy="54" rx="12" ry="5" fill="#000" opacity=".12" filter="${blur}"/>`).join('');
   }
   if (kind === 'mimi') {
-    ears = `<g class="ear-l"><ellipse cx="72" cy="22" rx="17" ry="44" fill="${c.body}" transform="rotate(-10 72 50)"/>
-      <ellipse cx="72" cy="24" rx="9" ry="32" fill="${c.inner}" transform="rotate(-10 72 50)"/></g>
-      <g class="ear-r"><ellipse cx="128" cy="22" rx="17" ry="44" fill="${c.body}" transform="rotate(10 128 50)"/>
-      <ellipse cx="128" cy="24" rx="9" ry="32" fill="${c.inner}" transform="rotate(10 128 50)"/></g>`;
+    ears = [[72, -10], [128, 10]].map(([x, r]) => `<g transform="rotate(${r} ${x} 52)">
+      <ellipse cx="${x}" cy="20" rx="18" ry="45" fill="${g('b')}"/>
+      <ellipse cx="${x}" cy="23" rx="9.5" ry="33" fill="${g('i')}"/>
+      <ellipse cx="${x - 7}" cy="4" rx="4" ry="14" fill="#fff" opacity=".35" filter="${blur}"/></g>`).join('');
   }
   if (kind === 'kiki') {
-    ears = `<circle cx="34" cy="92" r="22" fill="${c.body}"/><circle cx="166" cy="92" r="22" fill="${c.body}"/>
-      <circle cx="34" cy="92" r="13" fill="${c.inner}"/><circle cx="166" cy="92" r="13" fill="${c.inner}"/>`;
-    back = `<path d="M150 190 C 190 190, 196 150, 172 146 C 156 144, 160 164, 172 162" fill="none" stroke="${c.body}" stroke-width="9" stroke-linecap="round"/>`;
+    ears = [34, 166].map((x) => `<circle cx="${x}" cy="94" r="23" fill="${g('b')}"/><circle cx="${x}" cy="95" r="13.5" fill="${g('i')}"/>`).join('');
+    back = `<path d="M150 192 C 194 192, 200 148, 172 143 C 154 140, 156 164, 172 162" fill="none" stroke="${deep}" stroke-width="12" stroke-linecap="round"/>
+      <path d="M150 192 C 194 192, 200 148, 172 143 C 154 140, 156 164, 172 162" fill="none" stroke="${c.body}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M160 188 C 186 186, 192 156, 176 148" fill="none" stroke="${lit}" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`;
   }
   if (kind === 'lala') {
-    ears = `<ellipse cx="36" cy="96" rx="34" ry="44" fill="${c.dark}"/><ellipse cx="164" cy="96" rx="34" ry="44" fill="${c.dark}"/>
-      <ellipse cx="40" cy="98" rx="22" ry="31" fill="${c.inner}"/><ellipse cx="160" cy="98" rx="22" ry="31" fill="${c.inner}"/>`;
+    ears = [[34, 96], [166, 96]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="35" ry="46" fill="${g('l')}"/>
+      <ellipse cx="${x + (x < 100 ? 4 : -4)}" cy="${y + 2}" rx="23" ry="32" fill="${g('i')}"/>`).join('');
   }
-  // face / muzzle
   if (kind === 'kiki') {
-    muzzle = `<path d="M100 74 C 84 58, 52 66, 56 96 C 58 124, 80 138, 100 138 C 120 138, 142 124, 144 96 C 148 66, 116 58, 100 74 Z" fill="${c.belly}"/>`;
+    muzzle = `<path d="M100 74 C 84 58, 52 66, 56 96 C 58 124, 80 138, 100 138 C 120 138, 142 124, 144 96 C 148 66, 116 58, 100 74 Z" fill="${g('y')}"/>`;
   } else if (kind === 'lala') {
-    muzzle = `<path d="M100 104 C 88 104, 86 126, 90 144 C 94 160, 84 168, 76 166" fill="none" stroke="${c.body}" stroke-width="22" stroke-linecap="round"/>
-      <path d="M100 104 C 88 104, 86 126, 90 144 C 94 160, 84 168, 76 166" fill="none" stroke="${c.dark}" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/>`;
+    const trunk = 'M100 102 C 86 104, 86 128, 90 144 C 94 160, 84 170, 74 166';
+    muzzle = `<path d="${trunk}" fill="none" stroke="${deep}" stroke-width="26" stroke-linecap="round"/>
+      <path d="${trunk}" fill="none" stroke="${c.body}" stroke-width="21" stroke-linecap="round"/>
+      <path d="M94 108 C 84 114, 84 132, 87 144" fill="none" stroke="${lit}" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+      <g stroke="${c.dark}" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M84 128 h10"/><path d="M85 138 h10"/><path d="M86 148 h9"/></g>`;
   } else {
-    muzzle = `<ellipse cx="100" cy="116" rx="36" ry="24" fill="${c.belly}"/>`;
+    muzzle = `<ellipse cx="100" cy="118" rx="37" ry="25" fill="#000" opacity=".1" filter="${blur}"/><ellipse cx="100" cy="116" rx="36" ry="24" fill="${g('y')}"/>`;
   }
   if (kind === 'toto') {
-    extra = `<g stroke="${c.mark}" stroke-width="6" stroke-linecap="round">
-      <path d="M80 44 L84 60"/><path d="M93 40 L94 56"/><path d="M107 40 L106 56"/><path d="M120 44 L116 60"/></g>
-      <path d="M44 86 L58 90" stroke="${c.mark}" stroke-width="5" stroke-linecap="round"/><path d="M156 86 L142 90" stroke="${c.mark}" stroke-width="5" stroke-linecap="round"/>`;
+    extra = `<g stroke="${g('m')}" stroke-width="6.5" stroke-linecap="round">
+      <path d="M80 42 L84 60"/><path d="M93 38 L94 56"/><path d="M107 38 L106 56"/><path d="M120 42 L116 60"/></g>
+      <g stroke="${c.mark}" stroke-width="5.5" stroke-linecap="round" opacity=".85"><path d="M40 84 L56 90"/><path d="M42 98 L56 100"/><path d="M160 84 L144 90"/><path d="M158 98 L144 100"/></g>`;
   }
-  if (kind === 'mimi') extra = `<path d="M96 40 Q100 30 104 40" stroke="${c.mark}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  if (kind === 'lala') extra = `<circle cx="100" cy="40" r="6" fill="#FFD66B"/><path d="M100 34 l3 6 h-6z" fill="#FFB547"/>`;
+  if (kind === 'mimi') extra = `<path d="M94 40 Q100 28 106 40" stroke="${c.mark}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  if (kind === 'bobo') extra = `<ellipse cx="100" cy="46" rx="14" ry="6" fill="${shade(c.body, 18)}" opacity=".7"/>`;
+  if (kind === 'lala') extra = `<circle cx="100" cy="38" r="7" fill="#FFD66B"/><circle cx="98" cy="36" r="2.5" fill="#fff" opacity=".8"/>`;
 
-  // eyes
+  // eyes: glossy sclera, gradient iris, big catch-lights
   let eyes;
   if (mood === 'sleep') {
-    eyes = `<path d="M66 96 Q78 106 90 96" stroke="#263450" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M110 96 Q122 106 134 96" stroke="#263450" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    eyes = [78, 122].map((x) => `<path d="M${x - 13} 96 Q${x} 108 ${x + 13} 96" stroke="#263450" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('');
   } else {
-    eyes = `<g class="eyes"><ellipse cx="78" cy="94" rx="14" ry="16" fill="#fff"/><ellipse cx="122" cy="94" rx="14" ry="16" fill="#fff"/>
-      <circle cx="80" cy="97" r="9.5" fill="#263450"/><circle cx="124" cy="97" r="9.5" fill="#263450"/>
-      <circle cx="83" cy="93" r="3.6" fill="#fff"/><circle cx="127" cy="93" r="3.6" fill="#fff"/>
-      <circle cx="77" cy="101" r="1.6" fill="#fff"/><circle cx="121" cy="101" r="1.6" fill="#fff"/></g>`;
+    eyes = `<g class="eyes">${[78, 122].map((x) => `
+      <ellipse cx="${x}" cy="96" rx="16" ry="18" fill="#000" opacity=".16" filter="${blur}"/>
+      <ellipse cx="${x}" cy="94" rx="15" ry="17" fill="${g('e')}"/>
+      <circle cx="${x + 2}" cy="97" r="11" fill="${g('r')}"/>
+      <circle cx="${x + 2}" cy="98" r="5.5" fill="#0D0907"/>
+      <ellipse cx="${x + 6}" cy="91" rx="4.6" ry="4" fill="#fff"/>
+      <circle cx="${x - 2}" cy="102" r="2" fill="#fff" opacity=".9"/>
+      <path d="M${x - 14} 86 Q${x} 74 ${x + 14} 86" stroke="#263450" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".55"/>`).join('')}</g>`;
   }
-  let mouth;
+  const mx = kind === 'lala' ? 116 : 100;
   const my = kind === 'lala' ? 122 : kind === 'kiki' ? 122 : 126;
-  if (mood === 'wow') mouth = `<ellipse cx="${kind === 'lala' ? 116 : 100}" cy="${my + 2}" rx="9" ry="10" fill="#7A2E2E"/><ellipse cx="${kind === 'lala' ? 116 : 100}" cy="${my + 6}" rx="5" ry="4" fill="#F28B8B"/>`;
-  else if (mood === 'sad') mouth = `<path d="M88 ${my + 6} Q100 ${my - 4} 112 ${my + 6}" stroke="#6B3A1E" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  else if (kind === 'lala') mouth = `<path d="M110 120 Q118 128 126 120" stroke="#5B4A8A" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  else mouth = `<path d="M86 ${my} Q93 ${my + 9} 100 ${my} Q107 ${my + 9} 114 ${my}" stroke="#6B3A1E" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  const nose = kind === 'lala' ? '' : `<ellipse cx="100" cy="${kind === 'kiki' ? 112 : 110}" rx="8" ry="6" fill="#6B3A1E"/><ellipse cx="98" cy="108" rx="3" ry="1.6" fill="#fff" opacity=".6"/>`;
-  const cheeks = `<ellipse cx="56" cy="118" rx="11" ry="7" fill="#FF8FA3" opacity=".45"/><ellipse cx="144" cy="118" rx="11" ry="7" fill="#FF8FA3" opacity=".45"/>`;
+  let mouth;
+  if (mood === 'wow') mouth = `<ellipse cx="${mx}" cy="${my + 3}" rx="10" ry="11" fill="#5E1F24"/><ellipse cx="${mx}" cy="${my + 8}" rx="6" ry="4.5" fill="#F28B8B"/><ellipse cx="${mx - 3}" cy="${my - 3}" rx="3" ry="1.6" fill="#fff" opacity=".4"/>`;
+  else if (mood === 'sad') mouth = `<path d="M${mx - 12} ${my + 6} Q${mx} ${my - 4} ${mx + 12} ${my + 6}" stroke="#5E2E1A" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  else if (kind === 'lala') mouth = `<path d="M108 120 Q117 130 126 120" stroke="#4A3C7A" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  else mouth = `<path d="M86 ${my} Q93 ${my + 10} 100 ${my} Q107 ${my + 10} 114 ${my}" stroke="#5E2E1A" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  const ny = kind === 'kiki' ? 112 : 110;
+  const nose = kind === 'lala' ? '' : `<ellipse cx="100" cy="${ny + 2}" rx="9" ry="6.5" fill="#000" opacity=".15" filter="${blur}"/>
+    <ellipse cx="100" cy="${ny}" rx="9" ry="6.6" fill="${g('n')}"/><ellipse cx="97" cy="${ny - 2.5}" rx="3.4" ry="1.8" fill="#fff" opacity=".75"/>`;
+  const cheeks = `<ellipse cx="54" cy="120" rx="12" ry="8" fill="#FF7F98" opacity=".5" filter="${blur}"/><ellipse cx="146" cy="120" rx="12" ry="8" fill="#FF7F98" opacity=".5" filter="${blur}"/>`;
   const zz = mood === 'sleep' ? `<text x="160" y="40" font-size="28" font-weight="800" fill="#6D7FBF">z</text><text x="176" y="20" font-size="20" font-weight="800" fill="#6D7FBF">z</text>` : '';
 
-  return `<svg class="char char-${kind}" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <ellipse class="shadow" cx="100" cy="232" rx="56" ry="8" fill="#000" opacity=".12"/>
+  return `<svg class="char char-${kind}" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs}
+    <ellipse class="shadow" cx="100" cy="232" rx="60" ry="9" fill="#1C2740" opacity=".28" filter="${blurBig}"/>
     ${back}
     <g class="body">
-      <ellipse cx="100" cy="186" rx="52" ry="44" fill="${c.body}"/>
-      <ellipse cx="100" cy="194" rx="32" ry="30" fill="${c.belly}"/>
-      <ellipse cx="72" cy="226" rx="20" ry="11" fill="${c.dark}"/><ellipse cx="128" cy="226" rx="20" ry="11" fill="${c.dark}"/>
-      <ellipse class="arm-l" cx="54" cy="184" rx="14" ry="24" fill="${c.dark}" transform="rotate(20 54 184)"/>
-      <g class="arm-r"><ellipse cx="146" cy="184" rx="14" ry="24" fill="${c.dark}" transform="rotate(-20 146 184)"/></g>
+      ${[72, 128].map((x) => `<ellipse cx="${x}" cy="225" rx="21" ry="12" fill="${g('l')}"/><ellipse cx="${x}" cy="228" rx="11" ry="5" fill="${g('i')}" opacity=".8"/>`).join('')}
+      <ellipse cx="100" cy="186" rx="53" ry="45" fill="${g('b')}"/>
+      <ellipse cx="100" cy="196" rx="33" ry="30" fill="${g('y')}"/>
+      <ellipse cx="100" cy="150" rx="46" ry="12" fill="#000" opacity=".22" filter="${blurBig}"/>
+      <ellipse class="arm-l" cx="54" cy="184" rx="14.5" ry="25" fill="${g('l')}" transform="rotate(20 54 184)"/>
+      <g class="arm-r"><ellipse cx="146" cy="184" rx="14.5" ry="25" fill="${g('l')}" transform="rotate(-20 146 184)"/></g>
     </g>
     <g class="head">
       ${ears}
-      <ellipse cx="100" cy="98" rx="68" ry="62" fill="${c.body}"/>
-      ${extra}${muzzle}${cheeks}${eyes}${nose}${mouth}${zz}
+      <ellipse cx="100" cy="98" rx="68" ry="62" fill="${g('b')}"/>
+      ${extra}${muzzle}${cheeks}${eyes}${nose}${mouth}
+      <ellipse cx="72" cy="58" rx="24" ry="13" fill="#fff" opacity=".42" filter="${blur}" transform="rotate(-24 72 58)"/>
+      <ellipse cx="60" cy="54" rx="5" ry="3" fill="#fff" opacity=".7"/>
+      <path d="M150 70 Q168 96 158 128" stroke="#fff" stroke-width="4" fill="none" opacity=".18" stroke-linecap="round"/>
+      ${zz}
     </g>
   </svg>`;
 }

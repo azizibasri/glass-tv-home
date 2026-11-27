@@ -316,7 +316,7 @@ input, select, textarea { font: inherit; color: var(--ink); }
 
 /* party */
 .party { display: flex; gap: 1rem; align-items: flex-end; }
-.party .char { width: 10rem; }
+.party .char { width: 7.8rem; }
 .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 60; }
 .confetti i { position: absolute; top: -2rem; width: .9rem; height: 1.4rem; border-radius: .2rem; animation: fall linear forwards; }
 
