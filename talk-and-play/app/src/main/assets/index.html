@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Talk &amp; Play</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/core.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/level.js"></script>
+<script src="js/parent.js"></script>
+<script>
+  // Unlock audio on the first touch (browsers start the audio context suspended).
+  document.addEventListener('pointerdown', function () { try { audio(); } catch (e) {} }, { once: true });
+  go('splash');
+</script>
+</body>
+</html>
