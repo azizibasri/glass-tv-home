@@ -205,7 +205,9 @@ SCREENS.world = function (wn) {
   const pin = NODES[curN - first];
   const deco = WDECO.map(([x, y, d]) => `<span class="wdeco" style="left:${x}%;top:${y}%">${d.startsWith('d') ? w.deco[+d[1]] : d}</span>`).join('');
   screen('wmap', `${worldMapSVG(w)}
-    <svg class="path" viewBox="0 0 1000 600" preserveAspectRatio="none"><path d="${pathD}" fill="none" stroke="#C99A5B" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/>
+    <svg class="path" viewBox="0 0 1000 600" preserveAspectRatio="none"><path d="${pathD}" fill="none" stroke="#2E4A1E" stroke-width="30" stroke-linejoin="round" stroke-linecap="round" opacity=".18" transform="translate(0 7)"/>
+      <path d="${pathD}" fill="none" stroke="#B9874A" stroke-width="30" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 4)"/>
+      <path d="${pathD}" fill="none" stroke="#EBC983" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
       <path d="${pathD}" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="2 18" stroke-linecap="round"/></svg>
     ${deco}${nodes}
     <span class="node-pin anim-bob" style="left:${pin[0]}%;top:${pin[1]}%">${charSVG(w.host)}</span>

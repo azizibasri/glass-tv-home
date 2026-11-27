@@ -134,22 +134,44 @@ function avatarHTML(kind, cls) {
   return `<span class="avatar ${cls || ''}" data-char="${kind}">${charSVG(kind)}</span>`;
 }
 
-/** A floating island (world map). */
+/** A floating island (world map), shaded like a 3D model: faceted rock underside, grass slab, soft glow. */
 function islandSVG(w) {
-  const id = 'g' + w.n;
-  return `<svg class="island-svg" viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  const id = 'i' + (++CHAR_SEQ);
+  const u = (n) => `url(#${id}${n})`;
+  const land = w.land, lit = shade(land, 30), deep = shade(land, -28), edge = shade(land, -42);
+  // scalloped front edge of the grass, dripping over the dirt
+  let scallop = 'M22 84';
+  for (let x = 22; x < 278; x += 16) scallop += ` Q ${x + 8} ${100 + (x % 32 ? 4 : 9)}, ${x + 16} ${88 + Math.sin(x) * 2}`;
+  scallop += ' L278 84 Z';
+  return `<svg class="island-svg" viewBox="0 0 300 230" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
-      <linearGradient id="${id}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9875A"/><stop offset="1" stop-color="#7A5538"/></linearGradient>
-      <linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${w.land}"/><stop offset="1" stop-color="${shade(w.land, -18)}"/></linearGradient>
+      <linearGradient id="${id}ra" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D6A877"/><stop offset=".45" stop-color="#A9784E"/><stop offset="1" stop-color="#6E4A2F"/></linearGradient>
+      <linearGradient id="${id}rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5E3C"/><stop offset="1" stop-color="#4E3220"/></linearGradient>
+      <linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9C6B43"/><stop offset="1" stop-color="#6B4529"/></linearGradient>
+      <radialGradient id="${id}g" cx=".34" cy=".25" r=".85"><stop offset="0" stop-color="${lit}"/><stop offset=".55" stop-color="${land}"/><stop offset="1" stop-color="${deep}"/></radialGradient>
+      <filter id="${id}b" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
+      <filter id="${id}s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>
     </defs>
-    <path d="M28 92 C 40 140, 90 150, 112 196 C 122 214, 140 218, 150 210 C 168 190, 196 150, 270 96 Z" fill="url(#${id}r)"/>
-    <path d="M60 110 L 74 140 M 120 120 L 128 160 M 196 116 L 186 150 M 236 104 L 224 126" stroke="#6A472D" stroke-width="4" opacity=".5" stroke-linecap="round"/>
-    <ellipse cx="150" cy="92" rx="128" ry="40" fill="${shade(w.land, -30)}"/>
-    <ellipse cx="150" cy="84" rx="128" ry="40" fill="url(#${id}t)"/>
-    <ellipse cx="118" cy="72" rx="70" ry="16" fill="#fff" opacity=".18"/>
-    <circle cx="44" cy="80" r="10" fill="${shade(w.land, 12)}"/><circle cx="256" cy="82" r="12" fill="${shade(w.land, 12)}"/>
+    <ellipse cx="150" cy="222" rx="70" ry="7" fill="#1C4A6E" opacity=".18" filter="${u('b')}"/>
+    <!-- rock underside: lit facet, shadow facet, tip -->
+    <path d="M26 90 C 36 128, 76 146, 100 176 C 116 200, 132 222, 146 224 C 156 222, 164 206, 176 188 C 204 150, 246 132, 274 92 Z" fill="${u('ra')}"/>
+    <path d="M150 96 C 168 140, 160 190, 146 224 C 156 222, 164 206, 176 188 C 204 150, 246 132, 274 92 Z" fill="${u('rb')}" opacity=".75"/>
+    <path d="M70 110 L 92 150 L 84 118 Z M 122 118 L 136 176 L 140 124 Z M 196 112 L 182 160 L 206 118 Z M 236 104 L 222 130 L 246 106 Z" fill="#3E281A" opacity=".35"/>
+    <path d="M50 104 C 70 130, 92 138, 104 150" stroke="#F2CFA4" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>
+    <path d="M120 222 l6 -14 l6 16 z M 160 214 l5 -12 l5 13 z" fill="#5A3A24"/>
+    <!-- dirt band, then the grass slab with a dripping edge -->
+    <ellipse cx="150" cy="94" rx="130" ry="40" fill="${u('d')}"/>
+    <path d="${scallop}" fill="${edge}"/>
+    <ellipse cx="150" cy="86" rx="130" ry="40" fill="${edge}"/>
+    <ellipse cx="150" cy="82" rx="128" ry="38" fill="${u('g')}"/>
+    <ellipse cx="116" cy="68" rx="70" ry="14" fill="#fff" opacity=".22" filter="${u('s')}"/>
+    <path d="M40 92 Q 150 132 262 92" stroke="#fff" stroke-width="2.5" fill="none" opacity=".2"/>
+    <!-- bushes -->
+    ${[[42, 80, 11], [258, 82, 13], [228, 64, 8]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y + r * .7}" rx="${r}" ry="${r * .35}" fill="#000" opacity=".18" filter="${u('s')}"/>
+      <circle cx="${x}" cy="${y}" r="${r}" fill="${shade(land, -12)}"/><circle cx="${x - r * .3}" cy="${y - r * .35}" r="${r * .45}" fill="${lit}" opacity=".8"/>`).join('')}
   </svg>`;
 }
+
 
 /** Lighten (+) or darken (-) a hex colour by a percentage. */
 function shade(hex, pct) {
@@ -165,18 +187,38 @@ function cloudSVG(cls) {
     <ellipse cx="34" cy="40" rx="26" ry="18"/><ellipse cx="62" cy="30" rx="30" ry="24"/><ellipse cx="90" cy="40" rx="24" ry="17"/><rect x="20" y="38" width="84" height="20" rx="10"/></g></svg>`;
 }
 
-/** Big island blob for a world's level map, with the sea around it. */
+/** One world's island for the level map: sea with depth, shallow-water ring and foam, sandy beach, raised grass slab. */
 function worldMapSVG(w) {
+  const id = 'w' + (++CHAR_SEQ);
+  const u = (n) => `url(#${id}${n})`;
+  const OUT = 'M70 330 C 40 220, 150 150, 260 170 C 330 110, 470 90, 560 120 C 660 70, 860 110, 930 210 C 990 300, 960 430, 860 480 C 760 560, 600 530, 500 560 C 380 590, 230 560, 150 500 C 80 460, 90 400, 70 330 Z';
+  const IN = 'M100 330 C 80 240, 170 185, 270 200 C 340 145, 470 125, 560 152 C 660 108, 840 140, 900 225 C 950 300, 925 410, 840 452 C 750 520, 600 495, 500 525 C 380 552, 240 525, 170 472 C 115 435, 115 390, 100 330 Z';
+  const land = w.land;
   return `<svg class="wm-svg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
     <defs>
-      <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD0F2"/><stop offset="1" stop-color="#47A9DE"/></linearGradient>
+      <radialGradient id="${id}sea" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#7ED8F5"/><stop offset=".6" stop-color="#4AB2E4"/><stop offset="1" stop-color="#2B86C8"/></radialGradient>
+      <linearGradient id="${id}sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0C2"/><stop offset="1" stop-color="#EBC983"/></linearGradient>
+      <radialGradient id="${id}g" cx=".36" cy=".22" r=".9"><stop offset="0" stop-color="${shade(land, 32)}"/><stop offset=".5" stop-color="${land}"/><stop offset="1" stop-color="${shade(land, -24)}"/></radialGradient>
+      <filter id="${id}b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="14"/></filter>
+      <filter id="${id}s" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4"/></filter>
     </defs>
-    <rect width="1000" height="600" fill="url(#sea)"/>
+    <rect width="1000" height="600" fill="${u('sea')}"/>
     <g stroke="#fff" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round">
-      <path d="M60 120 q20 -12 40 0 t40 0"/><path d="M880 520 q20 -12 40 0 t40 0"/><path d="M820 90 q20 -12 40 0 t40 0"/><path d="M120 540 q20 -12 40 0 t40 0"/>
+      <path d="M50 110 q20 -12 40 0 t40 0"/><path d="M880 540 q20 -12 40 0 t40 0"/><path d="M830 80 q20 -12 40 0 t40 0"/><path d="M110 556 q20 -12 40 0 t40 0"/><path d="M420 40 q20 -12 40 0 t40 0"/>
     </g>
-    <path d="M70 330 C 40 220, 150 150, 260 170 C 330 110, 470 90, 560 120 C 660 70, 860 110, 930 210 C 990 300, 960 430, 860 480 C 760 560, 600 530, 500 560 C 380 590, 230 560, 150 500 C 80 460, 90 400, 70 330 Z" fill="#F7E3A8"/>
-    <path d="M100 330 C 80 240, 170 185, 270 200 C 340 145, 470 125, 560 152 C 660 108, 840 140, 900 225 C 950 300, 925 410, 840 452 C 750 520, 600 495, 500 525 C 380 552, 240 525, 170 472 C 115 435, 115 390, 100 330 Z" fill="${w.land}"/>
-    <path d="M100 330 C 80 240, 170 185, 270 200 C 340 145, 470 125, 560 152 C 660 108, 840 140, 900 225" stroke="#fff" stroke-width="6" fill="none" opacity=".25"/>
+    <!-- shallow water and its shadow -->
+    <path d="${OUT}" fill="#B9F1FF" opacity=".75" transform="translate(500 315) scale(1.09 1.12) translate(-500 -315)" filter="${u('b')}"/>
+    <path d="${OUT}" fill="#0E4C7A" opacity=".35" transform="translate(0 30)" filter="${u('b')}"/>
+    <!-- beach slab: side, then top -->
+    <path d="${OUT}" fill="#C99A55" transform="translate(0 16)"/>
+    <path d="${OUT}" fill="none" stroke="#fff" stroke-width="7" opacity=".7" transform="translate(0 18)" filter="${u('s')}"/>
+    <path d="${OUT}" fill="${u('sand')}"/>
+    <!-- grass slab: side, then top -->
+    <path d="${IN}" fill="${shade(land, -40)}" transform="translate(0 14)"/>
+    <path d="${IN}" fill="${u('g')}"/>
+    <path d="M130 300 C 150 230, 230 205, 300 215 C 360 170, 470 150, 560 175" stroke="#fff" stroke-width="10" fill="none" opacity=".22" stroke-linecap="round" filter="${u('s')}"/>
+    <g fill="${shade(land, 18)}" opacity=".55">
+      <ellipse cx="220" cy="420" rx="60" ry="18"/><ellipse cx="760" cy="200" rx="70" ry="16"/><ellipse cx="620" cy="460" rx="50" ry="14"/><ellipse cx="420" cy="230" rx="44" ry="12"/>
+    </g>
   </svg>`;
 }
