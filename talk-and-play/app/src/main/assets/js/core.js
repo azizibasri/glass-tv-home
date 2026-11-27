@@ -81,6 +81,11 @@ function pairHTML(p) {
   const L = langs();
   return esc(p[L[0]]) + (L[1] && p[L[1]] && p[L[1]] !== p[L[0]] ? `<small>${esc(p[L[1]])}</small>` : '');
 }
+/** The picture for a word: the clay figure when there is one, else the emoji. */
+function pic(id) {
+  const v = VOCAB[id]; if (!v) return '';
+  return SPRITES.has(id) ? `<img class="pic" src="img/${id}.webp" alt="" draggable="false">` : esc(v.e);
+}
 const W = (id) => ({ en: VOCAB[id].en, ms: VOCAB[id].ms });
 const KEEP_CASE = new Set(['mama', 'papa', 'toto', 'tv']);
 const lw = (id, l) => KEEP_CASE.has(id) || VOCAB[id].en === 'TV' ? VOCAB[id][l] : VOCAB[id][l].toLowerCase();
@@ -234,7 +239,7 @@ function cardHTML(id, opts) {
   const v = VOCAB[id];
   const st = (opts.bg ? `--card-bg:${opts.bg};` : '') + (opts.lb ? `--card-lb:${opts.lb};` : '');
   return `<button class="card ${opts.cls || ''}" data-id="${id}" ${opts.v ? `data-v="${opts.v}"` : ''} style="${st}">
-    ${opts.inner != null ? opts.inner : `<span class="em">${id === 'toto' ? charSVG('toto') : v.e}</span>`}
+    ${opts.inner != null ? opts.inner : `<span class="em">${id === 'toto' ? charSVG('toto') : pic(id)}</span>`}
     ${opts.nolabel ? '' : `<span class="lb">${opts.label != null ? opts.label : labelHTML(id)}</span>`}
     ${opts.cover ? `<span class="cover">${opts.cover}</span>` : ''}
   </button>`;

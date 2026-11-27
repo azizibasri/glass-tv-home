@@ -10,7 +10,7 @@ An Android app for children aged 2–6 with autism and emerging communication sk
 
 | Blueprint section | In the app |
 |---|---|
-| 2. Characters | Toto the Tiger (main companion), Mimi the Rabbit, Bobo the Bear, Kiki the Monkey, Lala the Elephant — original art drawn in code. Pick a companion on the home screen. |
+| 2. Characters | Toto the Tiger (main companion), Mimi the Rabbit, Bobo the Bear, Kiki the Monkey, Lala the Elephant — clay figures cut from the project's own clay-island artwork (`assets/img/`), with drawn versions in `art.js` as a fallback. Pick a companion on the home screen. |
 | 3. Ten worlds, 100 levels | Floating-island world map → one winding island path per world with 10 numbered levels, stars and locks. All 100 chapters from the blueprint are playable. |
 | 4. Gameplay | Every level follows the same 7 steps: welcome · listen and watch · explore · communicate · play · celebrate · parent activity. Replay, pause, take a break and skip are on every screen. |
 | 4. Interaction types | Tap, drag and drop (tap also works), match, choose, hidden objects, sound matching, imitation, AAC requests, yes/no, favourites, two-word builder, sentence starters, picture stories, turn-taking, social scenes, a mixed challenge and a final celebration. |
@@ -37,7 +37,8 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 
 The game is plain HTML/CSS/JavaScript in `app/src/main/assets/` (open `index.html` in a browser to try it);
 `MainActivity.java` hosts it in a WebView and adds native text-to-speech. Curriculum data — vocabulary,
-worlds and all 100 levels — is in `assets/js/data.js`.
+worlds and all 100 levels — is in `assets/js/data.js`. Clay pictures for words live in `assets/img/<word>.webp`;
+a word without one shows its emoji.
 
 ## Disclaimer
 

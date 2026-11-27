@@ -107,7 +107,7 @@ const STEP_FN = {};
 STEP_FN.welcome = async function (tok) {
   const { lvl, n, world } = LV, h = CHARACTERS[LV.host];
   stage().innerHTML = `<div class="level-title listen-card"><span class="badge-lvl">${esc(u('level'))} ${n}</span><br>${pairHTML({ en: lvl.t, ms: lvl.tm })}</div>
-    <div class="cards">${lvl.w.slice(0, 4).map((id) => `<span style="font-size:4.5rem">${VOCAB[id].e}</span>`).join('')}</div>`;
+    <div class="cards">${lvl.w.slice(0, 4).map((id) => `<span style="font-size:4.5rem">${pic(id)}</span>`).join('')}</div>`;
   hostAnim('anim-wave anim-bob');
   const p = { en: `Hi friend! It's me, ${h.en}! Are you ready? Let's play: ${lvl.t}!`, ms: `Hai kawan! Ini saya, ${h.ms}! Dah sedia? Jom main: ${lvl.tm}!` };
   LV.replay = () => say(p);
@@ -222,7 +222,7 @@ STEP_FN.celebrate = async function (tok) {
   const sid = LV.lvl.w[0];
   stage().innerHTML = `<div class="reward">
     <div class="stars-big">${[1, 2, 3].map((s) => `<span class="${s <= stars ? '' : 'off'}" style="animation-delay:${s * 0.25}s">⭐</span>`).join('')}</div>
-    <div class="sticker"><b>${VOCAB[sid].e}</b><span>${esc(u('newsticker'))}<br><small style="font-size:1.1rem;color:var(--ink-soft)">${pairHTML({ en: LV.lvl.t, ms: LV.lvl.tm })}</small></span></div>
+    <div class="sticker"><b>${pic(sid)}</b><span>${esc(u('newsticker'))}<br><small style="font-size:1.1rem;color:var(--ink-soft)">${pairHTML({ en: LV.lvl.t, ms: LV.lvl.tm })}</small></span></div>
     <div class="row"><button class="btn white small" data-r>🔁 ${esc(u('replay'))}</button></div></div>`;
   $('[data-r]').onclick = () => startLevel(n);
   hostAnim('anim-jump', 2600); hostMood('wow');
@@ -354,7 +354,7 @@ function findRound(o, target, tok, onWin) {
   const L = (en, ms) => ({ en, ms });
   if (ask === 'size' || ask === 'pos' || ask === 'inout') {
     const vals = { size: ['big', 'small'], pos: ['up', 'down'], inout: ['in', 'out'] }[ask];
-    const e = VOCAB[item].e;
+    const e = pic(item);
     const inner = (v) => {
       if (ask === 'size') return `<span class="em" style="font-size:${v === 'big' ? 8 : 3}rem">${e}</span>`;
       if (ask === 'pos') return `<span class="em" style="position:absolute;left:0;right:0;${v === 'up' ? 'top:.6rem' : 'bottom:3.6rem'};font-size:4rem">${e}</span><span style="position:absolute;left:1rem;right:1rem;bottom:3.3rem;height:.4rem;background:#8BD47C;border-radius:1rem"></span>`;
@@ -456,13 +456,13 @@ MODES.request = function (o, done, tok) {
   const h = NAMES[LV.host];
   const scene = o.scene || (o.repeat ? 'more' : 'default');
   let misses = 0, count = 0, finished = false;
-  const giftE = o.gift ? VOCAB[o.gift].e : '';
+  const giftE = o.gift ? pic(o.gift) : '';
   const props = scene === 'busy' ? '<div style="font-size:3.4rem" class="anim-giggle" id="noise"><span class="char" style="display:inline-block;animation:giggle .3s infinite">🎉📢🥁🎺</span></div>'
     : scene === 'tree' ? `<div class="shelf"><div style="font-size:7rem;line-height:1;position:relative">🌳<span id="giftEl" style="position:absolute;right:-.4rem;top:.8rem;font-size:3.2rem">🪁</span></div></div>`
       : scene === 'spin' ? '' : `<div class="shelf"><div class="gift ${scene === 'stuck' ? 'lockd' : ''}" id="giftEl">${scene === 'finish' ? '🧩' : giftE}</div></div>`;
   stage().innerHTML = `<div class="scene"><div class="actor ${scene === 'spin' ? 'anim-spin' : 'anim-bob'}" id="actor">${charSVG(LV.host, scene === 'tired' ? 'sleep' : 'happy')}</div>${props}<div class="kid-tray" id="tray" style="align-self:center">🧒</div></div>
     <div class="aac-row">${o.btn.map((id) => aacBtnHTML(id)).join('')}</div>`;
-  if (scene === 'more' || scene === 'finish') $('#tray').innerHTML = '🧒' + (scene === 'more' ? '🍪' : '🧸🚗⚽');
+  if (scene === 'more' || scene === 'finish') $('#tray').innerHTML = '🧒' + (scene === 'more' ? pic('cookie') : pic('teddy') + '🚗⚽');
   const p = SCENES[scene](o, h);
   LV.replay = () => say(p); say(p);
   const give = (e) => { const t = $('#tray'); if (t) t.insertAdjacentHTML('beforeend', `<span class="listen-card">${e}</span>`); };
@@ -478,14 +478,14 @@ MODES.request = function (o, done, tok) {
       SFX.chime(); $$('.aac-btn').forEach((x) => x.classList.remove('hint'));
       const actor = $('#actor'); if (actor) actor.className = 'actor anim-jump';
       if (scene === 'more' && id === 'more') {
-        count++; give('🍪'); await say({ en: 'Here is more!', ms: 'Ini lagi!' });
+        count++; give(pic('cookie')); await say({ en: 'Here is more!', ms: 'Ini lagi!' });
         if (count >= (o.repeat || 1) && !finished) { finished = true; done(); }
         return;
       }
       const g = $('#giftEl');
       if (g && scene !== 'finish') { g.classList.remove('lockd'); g.classList.add('fly'); }
       if (scene === 'busy') { const nz = $('#noise'); if (nz) nz.remove(); hostMood('sleep'); }
-      if (o.gift && scene !== 'busy') setTimeout(() => give(VOCAB[o.gift].e), 700);
+      if (o.gift && scene !== 'busy') setTimeout(() => give(pic(o.gift)), 700);
       const resp = {
         finish: { en: 'All finished! Great job!', ms: 'Sudah! Bagus!' }, stuck: { en: 'I will help you. Here is your juice!', ms: 'Saya tolong. Ini jus awak!' },
         spin: { en: 'Okay, I stopped! Thank you for telling me.', ms: 'Baik, saya berhenti! Terima kasih beritahu saya.' },
@@ -522,7 +522,7 @@ MODES.yesno = function (o, done, tok) {
       logEvent('choice', 'aac', b.dataset.w); S.aac[b.dataset.w] = (S.aac[b.dataset.w] || 0) + 1;
       SFX.chime(); await sayWord(b.dataset.w);
       const c = $('.stage .card');
-      if (yes) { c.classList.add('ok'); $('#tray').insertAdjacentHTML('beforeend', VOCAB[id].e); await say({ en: `Here you go!`, ms: 'Nah!' }); }
+      if (yes) { c.classList.add('ok'); $('#tray').insertAdjacentHTML('beforeend', pic(id)); await say({ en: `Here you go!`, ms: 'Nah!' }); }
       else { c.style.transition = 'transform .5s, opacity .5s'; c.style.transform = 'translateX(30rem)'; c.style.opacity = '0'; await say({ en: `Okay, no ${lw(id, 'en')}. Thank you for telling me!`, ms: `Baik, tak mahu ${lw(id, 'ms')}. Terima kasih beritahu saya!` }); }
       i++; show();
     }));
@@ -573,8 +573,10 @@ MODES.likeno = function (o, done, tok) {
 /* sentence starter + any choice: expressive, nothing is wrong */
 const EN_ARTICLE = { apple: 'an apple', egg: 'an egg', banana: 'a banana', cookie: 'a cookie', ball: 'the ball', car: 'the car', teddy: 'my teddy', blocks: 'the blocks',
   hug: 'a hug', bed: 'my bed', toilet: 'the toilet', light: 'the light', pencil: 'a pencil', book: 'my book', break: 'a break', tv: 'TV', milk: 'some milk', juice: 'some juice',
-  bread: 'some bread', water: 'some water', rice: 'some rice', noodles: 'some noodles', icecream: 'some ice cream', help: 'help' };
-const EN_PLURAL = { car: 'cars', dog: 'dogs', banana: 'bananas', book: 'books', swing: 'the swing', ball: 'balls', balloon: 'balloons', teddy: 'my teddy', icecream: 'ice cream' };
+  bread: 'some bread', water: 'some water', rice: 'some rice', noodles: 'some noodles', icecream: 'some ice cream', help: 'help',
+  pizza: 'pizza', burger: 'a burger', fries: 'fries', pineapple: 'a pineapple' };
+const EN_PLURAL = { car: 'cars', dog: 'dogs', banana: 'bananas', book: 'books', swing: 'the swing', ball: 'balls', balloon: 'balloons', teddy: 'my teddy', icecream: 'ice cream',
+  durian: 'durian', pizza: 'pizza', panda: 'pandas', strawberry: 'strawberries', watermelon: 'watermelon' };
 function sentenceFor(key, id) {
   const st = STARTERS[key], v = VOCAB[id];
   let xen = lw(id, 'en');
@@ -659,14 +661,14 @@ MODES.drag = function (o, done, tok) {
   const boxIsHost = o.box === 'toto';
   const boxName = { en: boxIsHost ? NAMES[LV.host] : lw(o.box, 'en'), ms: boxIsHost ? NAMES[LV.host] : lw(o.box, 'ms') };
   stage().innerHTML = `<div class="drag-area" id="area"><div class="drop-box" id="box">
-      <div class="inside" id="inside"></div>${boxIsHost ? `<div class="box-char anim-bob">${charSVG(LV.host)}</div>` : `<span class="box-em">${VOCAB[o.box].e}</span>`}</div></div>`;
+      <div class="inside" id="inside"></div>${boxIsHost ? `<div class="box-char anim-bob">${charSVG(LV.host)}</div>` : `<span class="box-em">${pic(o.box)}</span>`}</div></div>`;
   const area = $('#area'), box = $('#box');
   let moved = 0;
   const place = () => {
     const ar = area.getBoundingClientRect();
     o.i.forEach((id, k) => {
       const d = document.createElement('div');
-      d.className = 'dragme home'; d.dataset.id = id; d.textContent = VOCAB[id].e;
+      d.className = 'dragme home'; d.dataset.id = id; d.innerHTML = pic(id);
       const br = box.getBoundingClientRect();
       const x = out ? (br.left - ar.left + br.width / 2 - 64 + (k - (o.i.length - 1) / 2) * 90) : (ar.width / (o.i.length + 1)) * (k + 1) - 64;
       const y = out ? (br.top - ar.top + 8) : 10;
@@ -691,7 +693,7 @@ MODES.drag = function (o, done, tok) {
     if (out) {
       const ar = area.getBoundingClientRect();
       d.classList.add('home'); d.style.left = (ar.width * (0.15 + 0.2 * moved)) + 'px'; d.style.top = '10px';
-    } else { d.remove(); $('#inside').insertAdjacentHTML('beforeend', `<span class="listen-card">${VOCAB[id].e}</span>`); }
+    } else { d.remove(); $('#inside').insertAdjacentHTML('beforeend', `<span class="listen-card">${pic(id)}</span>`); }
     moved++;
     if (boxIsHost) { hostMood('wow'); await say({ en: 'Thank you!', ms: 'Terima kasih!' }); }
     else await say(out ? { en: `${VOCAB[id].en} out!`, ms: `${VOCAB[id].ms} keluar!` } : { en: `${VOCAB[id].en} in!`, ms: `${VOCAB[id].ms} masuk!` });
@@ -767,7 +769,7 @@ MODES.combo = function (o, done, tok) {
 MODES.builder = function (o, done, tok) {
   let words = [], spoken = false;
   const draw = () => {
-    $('#bs').innerHTML = words.length ? words.map((id) => `<span class="w" style="font-size:3rem">${VOCAB[id].e}</span>`).join('<span class="plus">+</span>') : `<span class="tiny">${esc(u('tapwords'))}</span>`;
+    $('#bs').innerHTML = words.length ? words.map((id) => `<span class="w" style="font-size:3rem">${pic(id)}</span>`).join('<span class="plus">+</span>') : `<span class="tiny">${esc(u('tapwords'))}</span>`;
   };
   stage().innerHTML = `<div class="strip compact" style="min-width:34rem"><div id="bs" style="display:flex;align-items:center;gap:.5rem;min-height:4.4rem"></div>
     <div class="sentence-out" id="out" style="flex:1">…</div><button class="speak-btn" id="sp">▶</button><button class="round" id="del">⌫</button></div>
@@ -821,7 +823,7 @@ MODES.social = function (o, done, tok) {
     const f = $('#fr');
     if (right) {
       finished = true; SFX.chime(); f.className = 'actor anim-jump';
-      if (o.give) $('#tray').insertAdjacentHTML('beforeend', `<span class="listen-card">${VOCAB[o.give].e}</span>`);
+      if (o.give) $('#tray').insertAdjacentHTML('beforeend', `<span class="listen-card">${pic(o.give)}</span>`);
       await say(SOCIAL_REPLY[id] || { en: 'Yay!', ms: 'Yeay!' });
       done();
     } else {
@@ -913,7 +915,7 @@ MODES.party = function (o, done, tok) {
     const id = pool[k++ % pool.length];
     const b = document.createElement('button'); b.className = 'bub';
     b.style.background = `radial-gradient(circle at 30% 30%, #fff 0 10%, ${['#FF9CC2', '#FFD34D', '#7BD67F', '#6CC4F5', '#A88BF0'][k % 5]} 40%)`;
-    b.innerHTML = `<span style="font-size:3.4rem">${VOCAB[id].e}</span>`;
+    b.innerHTML = `<span style="font-size:3.4rem">${pic(id)}</span>`;
     b.style.left = (14 + Math.random() * 64) + '%'; b.style.animationDuration = (9 + Math.random() * 3) + 's';
     b.onclick = () => { if (b.classList.contains('popped')) return; b.classList.add('popped'); SFX.pop(); sayWord(id); setTimeout(() => b.remove(), 320); if (++pops >= 3) done(); };
     box.appendChild(b);

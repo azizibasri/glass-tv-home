@@ -243,7 +243,7 @@ SCREENS.album = function (wn) {
   const cards = LEVELS.slice(first - 1, first + 9).map((l, i) => {
     const n = first + i, v = VOCAB[l.w[0]];
     return isDone(n)
-      ? `<button class="scard" data-say="${l.w[0]}"><span class="em">${v.e}</span><span class="lb">${esc(UI() === 'ms' ? l.tm : l.t)}</span></button>`
+      ? `<button class="scard" data-say="${l.w[0]}"><span class="em">${pic(l.w[0])}</span><span class="lb">${esc(UI() === 'ms' ? l.tm : l.t)}</span></button>`
       : `<div class="scard locked"><span class="em">🔒</span><span class="lb">????</span></div>`;
   }).join('');
   screen('album', `${cloudSVG('c1')}
@@ -266,7 +266,7 @@ let aacState = { tab: 'core', phrase: [] };
 function aacBtnHTML(id, extraCls) {
   const v = VOCAB[id];
   const L = langs();
-  return `<button class="aac-btn ${extraCls || ''}" data-w="${id}" style="--b:${AAC_COLOR[id] || '#F4A24C'}"><b>${v.e}</b>${esc(v[L[0]])}${L[1] && v[L[1]] !== v[L[0]] ? `<small>${esc(v[L[1]])}</small>` : ''}</button>`;
+  return `<button class="aac-btn ${extraCls || ''}" data-w="${id}" style="--b:${AAC_COLOR[id] || '#F4A24C'}"><b>${pic(id)}</b>${esc(v[L[0]])}${L[1] && v[L[1]] !== v[L[0]] ? `<small>${esc(v[L[1]])}</small>` : ''}</button>`;
 }
 function phraseText(ids, l) {
   if (ids.length === 2) {
@@ -283,7 +283,7 @@ function openAAC() {
       <button class="btn small ${aacState.tab === 'more' ? 'orange' : 'white'}" data-tab="more">${esc(u('morew'))}</button>
       ${S.custom.length ? `<button class="btn small ${aacState.tab === 'mine' ? 'orange' : 'white'}" data-tab="mine">${esc(u('mine'))}</button>` : ''}</div>
       <button class="round" data-x>✖</button></div>
-    <div class="phrase"><div class="words">${aacState.phrase.length ? aacState.phrase.map((id) => `<span class="w"><b>${VOCAB[id].e}</b>${esc(VOCAB[id][langs()[0]])}</span>`).join('') : `<span class="ph">${esc(u('tapwords'))}</span>`}</div>
+    <div class="phrase"><div class="words">${aacState.phrase.length ? aacState.phrase.map((id) => `<span class="w"><b>${pic(id)}</b>${esc(VOCAB[id][langs()[0]])}</span>`).join('') : `<span class="ph">${esc(u('tapwords'))}</span>`}</div>
       <button class="speak-btn" data-speak>▶</button><button class="round" data-del>⌫</button><button class="round" data-clear>🗑️</button></div>
     <div class="aac-grid">${list.map((id) => aacBtnHTML(id)).join('')}</div>`, 'aac');
   o.addEventListener('click', (e) => {

@@ -18,6 +18,14 @@ const IRIS = { toto: '#8A5320', mimi: '#2C64B0', bobo: '#5A3520', kiki: '#4A2C16
  * The right arm is a separate group (.arm-r) so CSS can make it wave.
  */
 function charSVG(kind, mood) {
+  if (typeof CHAR_IMG !== 'undefined' && CHAR_IMG.has(kind)) {
+    return `<img class="char char-${kind} clay mood-${mood || 'happy'}" src="img/char-${kind}.webp" alt="" draggable="false">`;
+  }
+  return charDrawn(kind, mood);
+}
+
+/** The drawn (SVG) version, kept for any friend without a clay figure. */
+function charDrawn(kind, mood) {
   const c = PALETTE[kind] || PALETTE.toto;
   mood = mood || 'happy';
   const id = 'k' + (++CHAR_SEQ);
