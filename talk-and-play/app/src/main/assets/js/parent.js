@@ -185,7 +185,12 @@ SCREENS.parent = function (tab) {
       </div><div>
       <div class="box"><h3>${PT('Sensory settings', 'Tetapan deria')}</h3>
         ${sw('effects', 'Sound effects', 'Kesan bunyi')}${sw('celebrate', 'Celebrations and confetti', 'Sambutan dan konfeti')}
-        ${sw('reduced', 'Reduce motion', 'Kurangkan pergerakan')}${sw('slow', 'Slower voice', 'Suara lebih perlahan')}</div>
+        ${sw('reduced', 'Reduce motion', 'Kurangkan pergerakan')}${sw('slow', 'Slower voice', 'Suara lebih perlahan')}
+        ${sw('calm', 'Calm colours', 'Warna tenang', PT('Softer, paler colours for children who find bright colours too much.', 'Warna lebih lembut untuk kanak-kanak yang sensitif kepada warna terang.'))}</div>
+      <div class="box"><h3>${PT('Voice', 'Suara')}</h3>
+        <div class="chips">${chip('voiceStyle', 'teacher', PT('Friendly teacher (sing-song)', 'Cikgu mesra (berlagu)'), S.settings.voiceStyle !== 'natural')}${chip('voiceStyle', 'natural', PT('Natural', 'Biasa'), S.settings.voiceStyle === 'natural')}</div>
+        ${voicePicker('en', 'English')}${voicePicker('ms', 'Bahasa Malaysia')}
+        <p class="tiny" style="margin-top:.6rem">${PT('Voices come from this device\'s text-to-speech. More voices: Android Settings → Text-to-speech → Install voice data.', 'Suara daripada teks-ke-pertuturan peranti. Lebih banyak suara: Tetapan Android → Teks-ke-pertuturan → Pasang data suara.')}</p></div>
       <div class="box"><h3>${PT('Levels', 'Tahap')}</h3>${sw('unlockAll', 'Open all 100 levels', 'Buka semua 100 tahap', PT('For therapists and older children. Children can always skip a step inside a level.', 'Untuk ahli terapi dan kanak-kanak lebih besar. Anak sentiasa boleh langkau dalam tahap.'))}</div>
       <div class="box"><h3>${PT('Privacy and data', 'Privasi dan data')}</h3>
         <p class="tiny">${PT('Everything stays on this device. No account, no advertising, no voice recordings, nothing is sent anywhere.', 'Semua disimpan dalam peranti ini. Tiada akaun, tiada iklan, tiada rakaman suara, tiada apa dihantar.')}</p>
@@ -208,12 +213,16 @@ SCREENS.parent = function (tab) {
     <div class="main">${main}</div>`);
   const root = $app.firstElementChild;
   const cn = $('#cname'); if (cn) cn.addEventListener('change', () => { S.child.name = cn.value.trim().slice(0, 20); save(); });
+  $$('select[data-voice]').forEach((sel) => sel.addEventListener('change', () => {
+    S.settings[sel.dataset.voice === 'en' ? 'voiceEn' : 'voiceMs'] = sel.value; save(); applyVoices();
+  }));
   root.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.tab) { go('parent', b.dataset.tab); return; }
     if (b.hasAttribute('data-home')) { go('home'); return; }
     if (b.dataset.sw) { S.settings[b.dataset.sw] = !S.settings[b.dataset.sw]; save(); go('parent', tab); return; }
-    if (b.dataset.g) { if (b.dataset.g === 'lang' || b.dataset.g === 'ui') S.settings[b.dataset.g] = b.dataset.v; else S.child[b.dataset.g] = b.dataset.v; save(); go('parent', tab); return; }
+    if (b.dataset.vtest) { const l = b.dataset.vtest; say(l === 'en' ? { en: 'Hi friend! Can you say ball? Ball!' } : { ms: 'Hai kawan! Boleh sebut bola? Bola!' }, { only: l, noCaption: true }); return; }
+    if (b.dataset.g) { if (['lang', 'ui', 'voiceStyle'].includes(b.dataset.g)) S.settings[b.dataset.g] = b.dataset.v; else S.child[b.dataset.g] = b.dataset.v; save(); go('parent', tab); return; }
     if (b.hasAttribute('data-addnote')) {
       const t = $('#nt').value.trim(); if (!t) return;
       S.notes.push({ t: Date.now(), method: $('#nm').value, context: $('#nc').value, text: t.slice(0, 500) }); save(); go('parent', 'notes'); return;
@@ -235,6 +244,16 @@ SCREENS.parent = function (tab) {
     }
   });
 };
+function voicePicker(lang, label) {
+  let list = [];
+  try { if (window.Native && window.Native.voices) list = JSON.parse(window.Native.voices(lang)); } catch (e) { list = []; }
+  const cur = S.settings[lang === 'en' ? 'voiceEn' : 'voiceMs'] || '';
+  const opts = [`<option value="">${PT('Automatic (friendly female voice)', 'Automatik (suara wanita mesra)')}</option>`]
+    .concat(list.map((v) => `<option value="${esc(v.name)}" ${v.name === cur ? 'selected' : ''}>${esc(v.name)}${v.net ? ' (online)' : ''}</option>`));
+  return `<div class="row" style="margin-top:.7rem"><b style="width:100%">${label}</b>
+    <select class="field" data-voice="${lang}" style="flex:1;width:auto">${opts.join('')}</select>
+    <button class="btn blue small" data-vtest="${lang}">🔊</button></div>`;
+}
 function share(subject, text) {
   if (window.Native) { window.Native.share(subject, text); return; }
   try { navigator.clipboard.writeText(text); toast('Copied'); } catch (e) { toast('—'); }

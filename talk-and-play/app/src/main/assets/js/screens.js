@@ -51,7 +51,8 @@ SCREENS.setup = function () {
       ${sw('effects', T('Sound effects', 'Kesan bunyi'), T('Soft pops and chimes. Never any failure sounds.', 'Bunyi lembut. Tiada bunyi "salah".'))}
       ${sw('celebrate', T('Celebrations', 'Sambutan'), T('Confetti and stars when an activity ends.', 'Konfeti dan bintang apabila aktiviti tamat.'))}
       ${sw('reduced', T('Reduce motion', 'Kurangkan pergerakan'), T('Fewer animations for sensitive children.', 'Kurang animasi untuk kanak-kanak sensitif.'))}
-      ${sw('slow', T('Slower voice', 'Suara lebih perlahan'), T('Speaks a little slower and clearer.', 'Bercakap lebih perlahan dan jelas.'))}`;
+      ${sw('slow', T('Slower voice', 'Suara lebih perlahan'), T('Speaks a little slower and clearer.', 'Bercakap lebih perlahan dan jelas.'))}
+      ${sw('calm', T('Calm colours', 'Warna tenang'), T('Softer, paler colours instead of the bright night-sky look.', 'Warna lebih lembut, bukan langit malam yang terang.'))}`;
   } else {
     body = `<h1>${T('All set!', 'Siap!')}</h1>
       <p>${T('Hand the tablet to your child. The pink Talk button is always there, on every screen. The grown-ups area (press and hold the lock) has progress, notes and settings.', 'Serahkan tablet kepada anak. Butang Cakap merah jambu sentiasa ada di setiap skrin. Ruang ibu bapa (tekan dan tahan kunci) ada kemajuan, catatan dan tetapan.')}</p>`;
@@ -150,7 +151,7 @@ SCREENS.map = function () {
         ${w.n === cur ? `<span class="here anim-bob">${charSVG(S.companion || 'toto')}</span>` : ''}
       </div></button>`;
   }).join('');
-  screen('map', `${cloudSVG('c1')}${cloudSVG('c2')}
+  screen('map', `${starsHTML()}<div class="map-sea"></div>${cloudSVG('c1')}${cloudSVG('c2')}
     <div class="scroller"><div class="track"><svg class="route"></svg>${isl}</div></div>
     <div class="topbar"><button class="round" data-act="home">🏠</button><span class="title">🗺️ ${esc(u('map'))}</span><span class="spacer"></span>
       <span class="pill">⭐ ${totalStars()} / 300</span><button class="round gold" data-act="album">🏅</button></div>

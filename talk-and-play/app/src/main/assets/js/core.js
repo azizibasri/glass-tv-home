@@ -14,7 +14,7 @@ const STORE_KEY = 'talkandplay.v1';
 const DEFAULT_STATE = () => ({
   setup: false, consent: false,
   child: { name: '', age: '3-4', profile: 'few' },
-  settings: { lang: 'both', ui: 'en', slow: true, effects: true, celebrate: true, reduced: false, unlockAll: false },
+  settings: { lang: 'both', ui: 'en', slow: true, effects: true, celebrate: true, reduced: false, unlockAll: false, calm: false, voiceStyle: 'teacher', voiceEn: '', voiceMs: '' },
   progress: {}, // level -> { stars, done, plays, first, last }
   log: [],      // { t, lv, k: kind, m: method, w: word }
   aac: {},      // word -> count
@@ -92,9 +92,16 @@ function childName() { return S.child.name || (UI() === 'ms' ? 'Adik' : 'Buddy')
 const pendingSpeech = {};
 let speechSeq = 0;
 TP.onSpeechDone = (id) => { const f = pendingSpeech[id]; if (f) f(); };
-TP.onTtsReady = () => {};
-function rate() { return S.settings.slow ? 0.82 : 1.0; }
-function speakRaw(text, lang, flush) {
+TP.onTtsReady = () => { applyVoices(); };
+const teacher = () => S.settings.voiceStyle !== 'natural';
+/** Friendly teacher style: a little slower and higher, like a warm preschool teacher. */
+function rate() { return teacher() ? (S.settings.slow ? 0.76 : 0.88) : (S.settings.slow ? 0.85 : 1.0); }
+function pitch() { return teacher() ? 1.22 : 1.04; }
+function applyVoices() {
+  try { if (window.Native && window.Native.setVoice) { window.Native.setVoice('en', S.settings.voiceEn || ''); window.Native.setVoice('ms', S.settings.voiceMs || ''); } } catch (e) { /* ignore */ }
+}
+applyVoices();
+function speakRaw(text, lang, flush, pt) {
   return new Promise((resolve) => {
     if (!text) return resolve();
     const id = 'u' + (++speechSeq);
@@ -103,11 +110,15 @@ function speakRaw(text, lang, flush) {
     function done() { clearTimeout(timer); delete pendingSpeech[id]; resolve(); }
     pendingSpeech[id] = done;
     try {
-      if (window.Native) { window.Native.speak(text, lang, rate(), !!flush, id); return; }
+      if (window.Native) {
+        if (window.Native.speakP) window.Native.speakP(text, lang, rate(), pt || pitch(), !!flush, id);
+        else window.Native.speak(text, lang, rate(), !!flush, id);
+        return;
+      }
       if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
         if (flush) speechSynthesis.cancel();
         const ut = new SpeechSynthesisUtterance(text);
-        ut.lang = lang === 'ms' ? 'ms-MY' : 'en-US'; ut.rate = rate(); ut.pitch = 1.1;
+        ut.lang = lang === 'ms' ? 'ms-MY' : 'en-US'; ut.rate = rate(); ut.pitch = pt || pitch();
         ut.onend = done; ut.onerror = done;
         speechSynthesis.speak(ut);
         return;
@@ -129,7 +140,7 @@ async function say(p, opts) {
   const L = opts.only ? [opts.only] : langs();
   let first = opts.queue ? false : true;
   for (const l of L) {
-    if (p[l]) { await speakRaw(p[l], l, first); first = false; }
+    if (p[l]) { await speakRaw(p[l], l, first, opts.pitch); first = false; }
     if (opts.firstOnly) break;
   }
 }
@@ -186,6 +197,7 @@ function go(name, arg) {
   if (LV && name !== 'level') { LV.tok++; LV = null; }
   current = { name, arg };
   document.documentElement.classList.toggle('reduced', !!S.settings.reduced);
+  document.documentElement.classList.toggle('calm', !!S.settings.calm);
   captionEl = null;
   SCREENS[name](arg);
 }
@@ -261,13 +273,18 @@ function closeOverlay() {
   if (overlayCloseHook) { const f = overlayCloseHook; overlayCloseHook = null; f(); }
 }
 function skyHTML() {
-  return `<div class="sky"></div><div class="sun"></div>${cloudSVG('c1')}${cloudSVG('c2')}${cloudSVG('c3')}`;
+  return `<div class="sky"></div>${starsHTML()}<div class="sun"></div>${cloudSVG('c1')}${cloudSVG('c2')}${cloudSVG('c3')}`;
+}
+/** Twinkling stars and gold sparkles for the magical night sky. */
+function starsHTML() {
+  const sp = [[6, 12], [18, 30], [33, 8], [47, 22], [62, 6], [74, 26], [88, 14], [95, 34], [12, 44], [56, 38]];
+  return `<div class="stars-bg"></div>${sp.map(([x, y], i) => `<span class="sparkle" style="left:${x}%;top:${y}%;animation-delay:${-i * 0.37}s;font-size:${0.8 + (i % 3) * 0.45}rem">✦</span>`).join('')}`;
 }
 function hillsSVG() {
   return `<svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 120 C 150 40, 300 60, 420 110 C 560 170, 700 40, 860 70 C 930 82, 970 100, 1000 110 L1000 300 L0 300Z" fill="#A6E39A"/>
-    <path d="M0 190 C 180 120, 320 170, 520 150 C 700 130, 820 190, 1000 160 L1000 300 L0 300Z" fill="#7FD07A"/>
-    <path d="M0 250 C 200 215, 420 240, 600 228 C 780 216, 900 245, 1000 236 L1000 300 L0 300Z" fill="#5FBF5A"/>
+    <path d="M0 120 C 150 40, 300 60, 420 110 C 560 170, 700 40, 860 70 C 930 82, 970 100, 1000 110 L1000 300 L0 300Z" fill="#7BE06A"/>
+    <path d="M0 190 C 180 120, 320 170, 520 150 C 700 130, 820 190, 1000 160 L1000 300 L0 300Z" fill="#3FCB58"/>
+    <path d="M0 250 C 200 215, 420 240, 600 228 C 780 216, 900 245, 1000 236 L1000 300 L0 300Z" fill="#22AE48"/>
   </svg>`;
 }
 function aacFab() { return `<button class="aac-fab" data-act="aac"><b>💬</b>${u('talk')}</button>`; }

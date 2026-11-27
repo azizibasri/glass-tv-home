@@ -109,7 +109,7 @@ STEP_FN.welcome = async function (tok) {
   stage().innerHTML = `<div class="level-title listen-card"><span class="badge-lvl">${esc(u('level'))} ${n}</span><br>${pairHTML({ en: lvl.t, ms: lvl.tm })}</div>
     <div class="cards">${lvl.w.slice(0, 4).map((id) => `<span style="font-size:4.5rem">${VOCAB[id].e}</span>`).join('')}</div>`;
   hostAnim('anim-wave anim-bob');
-  const p = { en: `Hi! I'm ${h.en}. Let's play: ${lvl.t}!`, ms: `Hai! Saya ${h.ms}. Jom main: ${lvl.tm}!` };
+  const p = { en: `Hi friend! It's me, ${h.en}! Are you ready? Let's play: ${lvl.t}!`, ms: `Hai kawan! Ini saya, ${h.ms}! Dah sedia? Jom main: ${lvl.tm}!` };
   LV.replay = () => say(p);
   await say(p);
   if (alive(tok)) showNext();
@@ -136,7 +136,15 @@ STEP_FN.listen = async function (tok) {
 };
 async function modelWord(id) {
   const v = VOCAB[id];
-  await sayWord(id);
+  if (teacher()) {
+    setCaption({ en: v.en + '!', ms: v.ms + '!' });
+    let first = true;
+    for (const l of langs()) {
+      await speakRaw(v[l], l, first); first = false;
+      await wait(260);
+      await speakRaw(v[l] + '!', l, false, pitch() + 0.22);
+    }
+  } else await sayWord(id);
   if (v.snd) await say({ en: v.snd, ms: v.snd }, { only: 'en', queue: true });
 }
 function bounce(el, cls) { cls = cls || 'ok'; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
@@ -170,7 +178,9 @@ STEP_FN.communicate = async function (tok) {
     </div></div>`;
   const ask = { en: `Your turn! Can you tell me: ${v.en}? Say it, sign it, or tap the picture.`, ms: `Giliran awak! Boleh beritahu saya: ${v.ms}? Sebut, buat isyarat, atau tekan gambar.` };
   LV.replay = () => say(ask);
-  say(ask);
+  say(ask).then(() => wait(4500)).then(() => {
+    if (alive(tok) && !LV.got.communicate) { hostAnim('anim-wave anim-bob'); modelWord(id); }
+  });
   const accept = (method) => {
     if (!alive(tok)) return;
     $$('.say-btn').forEach((b) => b.classList.toggle('on', b.dataset.m === method));
@@ -179,7 +189,7 @@ STEP_FN.communicate = async function (tok) {
     LV.got.communicate = 1;
     SFX.chime(); hostAnim('anim-jump', 1400); hostMood('wow'); setTimeout(() => alive(tok) && hostMood('happy'), 1400);
     bounce($('.stage .card'));
-    say({ en: `Great talking! ${v.en}!`, ms: `Pandainya! ${v.ms}!` });
+    say({ en: `Yay! Great job! ${v.en}!`, ms: `Yeay! Pandainya! ${v.ms}!` }, { pitch: pitch() + 0.15 });
     if (first) setTimeout(() => alive(tok) && showNext(), 900);
   };
   $('.stage .card').onclick = () => accept('picture');
@@ -218,9 +228,9 @@ STEP_FN.celebrate = async function (tok) {
   hostAnim('anim-jump', 2600); hostMood('wow');
   SFX.fanfare(); confetti(fresh ? 80 : 40);
   const nm = childName();
-  const p = { en: `Hooray, ${nm}! You did it!`, ms: `Hore, ${nm}! Awak berjaya!` };
+  const p = { en: `Yay! You did it, ${nm}! I'm so proud of you!`, ms: `Yeay! Awak berjaya, ${nm}! Saya bangga dengan awak!` };
   LV.replay = () => say(p);
-  await say(p);
+  await say(p, { pitch: pitch() + 0.12 });
   if (alive(tok)) { hostMood('happy'); showNext(); }
 };
 

@@ -196,7 +196,7 @@ function worldMapSVG(w) {
   const land = w.land;
   return `<svg class="wm-svg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
     <defs>
-      <radialGradient id="${id}sea" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#7ED8F5"/><stop offset=".6" stop-color="#4AB2E4"/><stop offset="1" stop-color="#2B86C8"/></radialGradient>
+      <radialGradient id="${id}sea" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#4FE6FF"/><stop offset=".55" stop-color="#1A8FF0"/><stop offset="1" stop-color="#0B2F8A"/></radialGradient>
       <linearGradient id="${id}sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0C2"/><stop offset="1" stop-color="#EBC983"/></linearGradient>
       <radialGradient id="${id}g" cx=".36" cy=".22" r=".9"><stop offset="0" stop-color="${shade(land, 32)}"/><stop offset=".5" stop-color="${land}"/><stop offset="1" stop-color="${shade(land, -24)}"/></radialGradient>
       <filter id="${id}b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="14"/></filter>
@@ -206,8 +206,9 @@ function worldMapSVG(w) {
     <g stroke="#fff" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round">
       <path d="M50 110 q20 -12 40 0 t40 0"/><path d="M880 540 q20 -12 40 0 t40 0"/><path d="M830 80 q20 -12 40 0 t40 0"/><path d="M110 556 q20 -12 40 0 t40 0"/><path d="M420 40 q20 -12 40 0 t40 0"/>
     </g>
+    <g fill="#FFF6B0">${[[40, 60], [960, 40], [30, 560], [970, 580], [480, 20], [700, 585], [250, 30], [990, 300]].map(([x, y], i) => `<path d="M${x} ${y - 9} l2.5 6.5 l6.5 2.5 l-6.5 2.5 l-2.5 6.5 l-2.5 -6.5 l-6.5 -2.5 l6.5 -2.5z" opacity="${0.6 + (i % 3) * 0.15}"/>`).join('')}</g>
     <!-- shallow water and its shadow -->
-    <path d="${OUT}" fill="#B9F1FF" opacity=".75" transform="translate(500 315) scale(1.09 1.12) translate(-500 -315)" filter="${u('b')}"/>
+    <path d="${OUT}" fill="#8DF6FF" opacity=".9" transform="translate(500 315) scale(1.09 1.12) translate(-500 -315)" filter="${u('b')}"/>
     <path d="${OUT}" fill="#0E4C7A" opacity=".35" transform="translate(0 30)" filter="${u('b')}"/>
     <!-- beach slab: side, then top -->
     <path d="${OUT}" fill="#C99A55" transform="translate(0 16)"/>

@@ -17,7 +17,15 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import android.speech.tts.Voice;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Talk & Play host. The game itself is an offline HTML5 app in assets/ (no network, no tracking);
@@ -29,6 +37,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private TextToSpeech tts;
     private volatile boolean ttsReady;
     private Locale malay;
+    /** Voice names the parent picked, per language ("en" / "ms"); empty = automatic. */
+    private final Map<String, String> chosen = new HashMap<>();
+    /** Friendly female voices in Google's engine, tried in order when nothing is picked. */
+    private static final String[] PREFERRED_EN = { "en-us-x-tpf", "en-us-x-sfg", "en-us-x-iob", "en-us-x-iog", "en-us-x-tpc", "en-gb-x-gba", "en-au-x-afa" };
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -76,6 +88,32 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         }
         ttsReady = true;
         runOnUiThread(() -> web.evaluateJavascript("window.TP && TP.onTtsReady && TP.onTtsReady(" + (malay != null) + ")", null));
+    }
+
+    private static boolean matches(Voice v, String lang) {
+        String l = v.getLocale().getLanguage();
+        return "ms".equals(lang) ? ("ms".equals(l) || "msa".equals(l) || "zsm".equals(l)) : ("en".equals(l) || "eng".equals(l));
+    }
+
+    /** The parent's pick, else a friendly local female voice, else null (engine default for the locale). */
+    private Voice pickVoice(String lang) {
+        Set<Voice> all;
+        try { all = tts.getVoices(); } catch (Exception e) { return null; }
+        if (all == null) return null;
+        String want = chosen.get(lang);
+        if (want != null && !want.isEmpty()) for (Voice v : all) if (v.getName().equals(want)) return v;
+        if ("en".equals(lang)) {
+            for (String p : PREFERRED_EN) for (Voice v : all)
+                if (v.getName().startsWith(p) && !v.isNetworkConnectionRequired() && installed(v)) return v;
+            return null;
+        }
+        if (malay == null) return null;
+        for (Voice v : all) if (matches(v, "ms") && !v.isNetworkConnectionRequired() && installed(v)) return v;
+        return null;
+    }
+
+    private static boolean installed(Voice v) {
+        return v.getFeatures() == null || !v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED);
     }
 
     private void notifyDone(String id) {
@@ -150,6 +188,40 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             tts.setPitch(1.12f);
             tts.speak(text, flush ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, id);
         }
+
+        /** Same as speak, with a pitch (0.8..1.6) for the friendly sing-song teacher style. */
+        @JavascriptInterface
+        public void speakP(String text, String lang, float rate, float pitch, boolean flush, String id) {
+            if (!ttsReady || text == null) { notifyDone(id == null ? "" : id); return; }
+            Voice v = pickVoice(lang);
+            if (v != null) tts.setVoice(v);
+            else tts.setLanguage("ms".equals(lang) && malay != null ? malay : Locale.US);
+            tts.setSpeechRate(Math.max(0.4f, Math.min(1.6f, rate)));
+            tts.setPitch(Math.max(0.6f, Math.min(1.8f, pitch)));
+            tts.speak(text, flush ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, id);
+        }
+
+        /** Installed voices for a language as JSON: [{name, net}]. */
+        @JavascriptInterface
+        public String voices(String lang) {
+            JSONArray out = new JSONArray();
+            try {
+                Set<Voice> all = ttsReady ? tts.getVoices() : null;
+                if (all != null) for (Voice v : all) {
+                    if (!matches(v, lang)) continue;
+                    if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                    JSONObject o = new JSONObject();
+                    o.put("name", v.getName());
+                    o.put("net", v.isNetworkConnectionRequired());
+                    o.put("loc", v.getLocale().toString());
+                    out.put(o);
+                }
+            } catch (Exception ignored) { }
+            return out.toString();
+        }
+
+        @JavascriptInterface
+        public void setVoice(String lang, String name) { chosen.put(lang, name == null ? "" : name); }
 
         @JavascriptInterface
         public void stop() { if (tts != null) tts.stop(); }
