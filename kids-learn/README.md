@@ -49,6 +49,13 @@ Every sound is synthesised from how the real instrument vibrates (additive piano
 decay, Karplus-Strong guitar with fractional-delay tuning, modal xylophone bars, modelled drums), in equal temperament
 at A4 = 440 Hz: measured off the device, the guitar is within 0.2 cents of pitch, the xylophone 0.8, the piano 2.
 
+**🎨 Mewarna** (top left of the home screen, next to Muzik) is a colouring book: three dinosaurs (T-Rex,
+Stegosaurus, Triceratops) and three giant robots in the Japanese style (Robo Kapten, Robo Gergasi, Robo Naga: original
+designs, not characters from any show). Each picture is made of big parts (head, body, eyes, legs, arms, tail,
+horns...): pick one of 12 crayons and tap a part, and all of it fills, the colour spreading from the finger, so small
+hands never go over the lines. The part's name is said in Malay with the colour (Kepala merah); 🧽 wipes a part white,
+🔄 Semula starts again, a finished picture gets a celebration, and the colours are kept for next time.
+
 **📝 Ujian** (the last card on the home screen) is the Year 1 diagnostic test (Ujian Diagnostik Tahun 1) as a
 game: Bahasa Melayu, Bahasa Inggeris, Matematik and Jawi, 25 marks each, in the school paper's five question
 types per part (vowels, picture to word, syllables, capital letters, "Ini ___"; capital to small letters, beginning

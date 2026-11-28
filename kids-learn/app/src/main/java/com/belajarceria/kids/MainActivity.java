@@ -99,6 +99,17 @@ public final class MainActivity extends Activity {
                 }
                 return;
             }
+            if (path.startsWith("colour")) {
+                // "colour" opens the colouring book; "colour,3" opens its fourth picture
+                String[] p = path.split(",");
+                lastNav = 0;
+                push(new ColouringPickScreen(this));
+                if (p.length > 1) {
+                    lastNav = 0;
+                    push(new ColouringScreen(this, Integer.parseInt(p[1].trim())));
+                }
+                return;
+            }
             if (path.startsWith("music")) {
                 // "music,2" opens the music corner on the guitar
                 String[] p = path.split(",");

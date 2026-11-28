@@ -62,6 +62,9 @@ shot 66-zh-match "zh,5"
 shot 67-zh-test "zh,6"
 
 # The music corner: each instrument.
+shot 70-colour-book "colour"
+shot 71-colour-trex "colour,0"
+shot 72-colour-robot "colour,4"
 shot 50-music-piano "music,0"
 shot 51-music-drums "music,1"
 shot 52-music-guitar "music,2"

@@ -88,31 +88,47 @@ final class HomeScreen extends Screen {
                 Gravity.TOP | Gravity.START));
     }
 
-    /** Top left: the music corner, a colourful round button that dances a little to invite a tap. */
+    /**
+     * Top left: the music corner and the colouring book, two colourful round buttons with their names underneath,
+     * dancing a little to invite a tap.
+     */
     private View musicButton() {
         LinearLayout box = new LinearLayout(getContext());
-        box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setPadding(Ui.dp(20), Ui.dp(14), Ui.dp(12), Ui.dp(8));
+        box.setPadding(Ui.dp(16), Ui.dp(12), Ui.dp(12), Ui.dp(8));
         Ui.noClip(box);
-        TextView b = Ui.text(getContext(), "🎵", 26, Ui.WHITE, null);
-        b.setBackground(Ui.oval(new int[]{0xFFFF6FB5, 0xFF8338EC}));
-        b.setForeground(Ui.shine(Ui.dp(30)));
-        Ui.lift(b, 8, 0xFF8338EC);
-        b.setContentDescription("music");
-        Ui.press(b, () -> act.push(new MusicScreen(act, 0)));
-        box.addView(b, new LinearLayout.LayoutParams(Ui.dp(56), Ui.dp(56)));
-        TextView t = Ui.text(getContext(), "Muzik", 15, 0xFF8338EC, Ui.BLACK);
-        t.setBackground(Ui.round(Ui.GLASS, Ui.dp(14)));
-        t.setPadding(Ui.dp(12), Ui.dp(4), Ui.dp(12), Ui.dp(4));
+        box.addView(cornerButton("🎵", "Muzik", "music", new int[]{0xFFFF6FB5, 0xFF8338EC}, 0,
+                () -> act.push(new MusicScreen(act, 0))));
+        box.addView(cornerButton("🎨", "Mewarna", "colouring", new int[]{0xFFFFCC00, 0xFFFF7A00}, 350,
+                () -> act.push(new ColouringPickScreen(act))));
+        return box;
+    }
+
+    private View cornerButton(String emoji, String name, String desc, int[] colours, long delay, Runnable action) {
+        LinearLayout c = new LinearLayout(getContext());
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setGravity(Gravity.CENTER_HORIZONTAL);
+        c.setPadding(Ui.dp(4), 0, Ui.dp(4), 0);
+        Ui.noClip(c);
+        TextView b = Ui.text(getContext(), emoji, 24, Ui.WHITE, null);
+        b.setBackground(Ui.oval(colours));
+        b.setForeground(Ui.shine(Ui.dp(28)));
+        Ui.lift(b, 8, colours[1]);
+        b.setContentDescription(desc);
+        Ui.press(b, action);
+        c.addView(b, new LinearLayout.LayoutParams(Ui.dp(52), Ui.dp(52)));
+        TextView t = Ui.text(getContext(), name, 12, colours[1], Ui.BLACK);
+        t.setBackground(Ui.round(Ui.GLASS, Ui.dp(10)));
+        t.setPadding(Ui.dp(8), Ui.dp(1), Ui.dp(8), Ui.dp(1));
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        tp.leftMargin = Ui.dp(8);
-        box.addView(t, tp);
+        tp.topMargin = Ui.dp(4);
+        c.addView(t, tp);
         android.animation.ObjectAnimator wiggle = android.animation.ObjectAnimator.ofFloat(b, ROTATION, -10f, 10f);
         wiggle.setDuration(700);
+        wiggle.setStartDelay(delay);
         wiggle.setRepeatMode(android.animation.ValueAnimator.REVERSE);
         wiggle.setRepeatCount(android.animation.ValueAnimator.INFINITE);
         wiggle.start();
-        return box;
+        return c;
     }
 
     /** Three round buttons, one per theme; the chosen one is bigger and ringed in its colours. */

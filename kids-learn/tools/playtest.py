@@ -491,6 +491,61 @@ def play_mandarin():
     time.sleep(3)
 
 
+def colour_parts(since):
+    """Where each part of the open colouring page is on screen, as the app logged it."""
+    parts = {}
+    for e in events()[since:]:
+        if e.startswith("colour part "):
+            _, _, i, x, y = e.split()
+            parts[int(i)] = (int(x), int(y))
+    return parts
+
+
+def play_colouring():
+    print("Colouring: pick a crayon, tap each part of the T-Rex; then a robot")
+    sh(f"am start -S -W -n {PKG}/.MainActivity --es open colour")
+    time.sleep(5)
+    shot("p27-colour-book")
+    before = len(events())
+    tap("colour page 0", 4)
+    tap("again", 1)  # start from a white page
+    parts = colour_parts(before)
+    for i in sorted(parts):
+        tap(f"crayon:{(i * 5) % 12}", 0.6)
+        sh("input tap %d %d" % parts[i])
+        time.sleep(0.9)
+    time.sleep(1.5)
+    shot("p28-colour-trex")
+    check("Colouring: every part fills with one tap", count("colour fill", before) == len(parts) > 0,
+          f"{count('colour fill', before)} of {len(parts)} parts")
+    check("Colouring: a finished picture is celebrated", count("colour done", before) == 1 and count("celebrate", before) >= 1)
+    s0 = len(events())
+    tap("sponge", 0.6)
+    if parts:
+        sh("input tap %d %d" % parts[sorted(parts)[-1]])  # the sponge wipes the eyes white again
+    time.sleep(1)
+    check("Colouring: the sponge wipes a part white", any(e.startswith("colour fill") and e.endswith(" putih")
+          for e in events()[s0:]))
+    time.sleep(2)
+    back()
+    back()
+    r0 = len(events())
+    sh(f"am start -S -W -n {PKG}/.MainActivity --es open colour,3")
+    time.sleep(5)
+    tap("again", 1)
+    parts = colour_parts(r0)
+    for i in sorted(parts):
+        tap(f"crayon:{(i * 7 + 2) % 12}", 0.6)
+        sh("input tap %d %d" % parts[i])
+        time.sleep(0.8)
+    time.sleep(1.5)
+    shot("p29-colour-robot")
+    check("Colouring: the robot's parts fill too", count("colour fill", r0) == len(parts) > 0,
+          f"{count('colour fill', r0)} of {len(parts)} parts")
+    sh(f"am start -S -W -n {PKG}/.MainActivity")
+    time.sleep(3)
+
+
 def record(name):
     """Starts a screen recording (Android stops each one after 3 minutes)."""
     return subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", "180", "--bit-rate", "6000000",
@@ -550,6 +605,10 @@ def main():
     rec = record("music")
     play_music()
     stop(rec, "music")
+
+    rec = record("colouring")
+    play_colouring()
+    stop(rec, "colouring")
 
     rec = record("exam")
     time.sleep(1)
