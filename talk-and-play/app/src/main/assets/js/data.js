@@ -78,12 +78,15 @@ Object.assign(VOCAB_RAW, {
   camel: ['🐫', 'Camel', 'Unta'], hippo: ['🦛', 'Hippo', 'Badak air'], fox: ['🦊', 'Fox', 'Musang'],
   octopus: ['🐙', 'Octopus', 'Sotong kurita'], crab: ['🦀', 'Crab', 'Ketam'],
   sun: ['☀️', 'Sun', 'Matahari'], moon: ['🌕', 'Moon', 'Bulan'], cloud: ['☁️', 'Cloud', 'Awan'],
+  elephant: ['🐘', 'Elephant', 'Gajah', 'Pawoo!'], rhino: ['🦏', 'Rhino', 'Badak'], donkey: ['🫏', 'Donkey', 'Keldai', 'Hee-haw!'],
+  monkey: ['🐒', 'Monkey', 'Monyet', 'Ooh ooh ah ah!'], sloth: ['🦥', 'Sloth', 'Sloth'], squirrel: ['🐿️', 'Squirrel', 'Tupai'],
+  hedgehog: ['🦔', 'Hedgehog', 'Landak'], seal: ['🦭', 'Seal', 'Anjing laut'], raccoon: ['🦝', 'Raccoon', 'Rakun'],
   robot: ['🤖', 'Robot', 'Robot'], gift: ['🎁', 'Present', 'Hadiah'], fire: ['🔥', 'Fire', 'Api'],
 });
 const VOCAB = {};
 for (const [id, v] of Object.entries(VOCAB_RAW)) VOCAB[id] = { id, e: v[0], en: v[1], ms: v[2], snd: v[3] || null };
 /* Clay pictures cut from the family's artwork (assets/img/<id>.webp); other words keep their emoji. */
-const SPRITES = new Set(['apple', 'avocado', 'balloon', 'banana', 'bird', 'blocks', 'burger', 'camel', 'cat', 'cloud', 'cookie', 'cow', 'crab', 'crocodile', 'duck', 'durian', 'fire', 'flamingo', 'fox', 'fries', 'frog', 'gift', 'giraffe', 'goat', 'gorilla', 'grapes', 'hippo', 'horse', 'kangaroo', 'koala', 'lion', 'lollipop', 'mango', 'moon', 'octopus', 'orange', 'owl', 'panda', 'peach', 'peacock', 'pear', 'penguin', 'pig', 'pineapple', 'pizza', 'pumpkin', 'rabbit', 'robot', 'sheep', 'sleep', 'star', 'strawberry', 'sun', 'teddy', 'turtle', 'water', 'watermelon', 'yes', 'zebra']);
+const SPRITES = new Set(['apple', 'avocado', 'balloon', 'banana', 'big', 'bird', 'blocks', 'burger', 'camel', 'cat', 'cloud', 'cookie', 'cow', 'crab', 'crocodile', 'donkey', 'duck', 'durian', 'elephant', 'fire', 'flamingo', 'fox', 'fries', 'frog', 'gift', 'giraffe', 'goat', 'gorilla', 'grapes', 'hedgehog', 'hippo', 'horse', 'kangaroo', 'koala', 'lion', 'lollipop', 'mango', 'monkey', 'moon', 'octopus', 'orange', 'owl', 'panda', 'peach', 'peacock', 'pear', 'penguin', 'pig', 'pineapple', 'pizza', 'pumpkin', 'rabbit', 'raccoon', 'rhino', 'robot', 'seal', 'sheep', 'sleep', 'sloth', 'squirrel', 'star', 'strawberry', 'sun', 'teddy', 'turtle', 'water', 'watermelon', 'yes', 'zebra']);
 /* The five friends are clay figures too (assets/img/char-<kind>.webp). */
 const CHAR_IMG = new Set(['toto', 'mimi', 'bobo', 'kiki', 'lala']);
 
@@ -211,7 +214,7 @@ const LEVELS = [
   L('Give It to Toto', 'Beri kepada Toto', 'Understand giving', 'Faham memberi', ['banana'], 'drag', { i: ['banana'], box: 'toto', dir: 'in' }),
   L('Put It In', 'Masukkan', 'Understand placement', 'Faham meletak', ['in', 'box'], 'drag', { i: ['ball', 'teddy'], box: 'box', dir: 'in' }),
   L('Take It Out', 'Keluarkan', 'Understand removal', 'Faham mengeluarkan', ['out', 'box'], 'drag', { i: ['car', 'apple'], box: 'box', dir: 'out' }),
-  L('Find the Cat', 'Cari Kucing', 'Select a named object', 'Pilih objek yang disebut', ['cat'], 'find', { i: ['dog', 'cat', 'rabbit', 'frog'], t: 'cat', ask: 'hidden' }),
+  L('Find the Cat', 'Cari Kucing', 'Select a named object', 'Pilih objek yang disebut', ['cat'], 'find', { i: ['squirrel', 'cat', 'rabbit', 'hedgehog'], t: 'cat', ask: 'hidden' }),
   L('Big and Small', 'Besar dan Kecil', 'Understand size', 'Faham saiz', ['big', 'small'], 'find', { ask: 'size', item: 'ball', rounds: ['big', 'small', 'big'] }),
   L('Up and Down', 'Atas dan Bawah', 'Understand position', 'Faham kedudukan', ['up', 'down'], 'find', { ask: 'pos', item: 'balloon', rounds: ['up', 'down', 'up'] }),
   L('In and Out', 'Dalam dan Luar', 'Understand location', 'Faham lokasi', ['in', 'out'], 'find', { ask: 'inout', item: 'cat', rounds: ['in', 'out', 'in'] }),
@@ -255,7 +258,7 @@ const LEVELS = [
 
   // World 9: Sentence Castle (81–90)
   L('I Want...', 'Saya Mahu...', 'Build requests', 'Bina permintaan', ['want'], 'starter', { s: 'want', i: ['milk', 'apple', 'ball', 'teddy', 'juice', 'bread'] }),
-  L('I See...', 'Saya Nampak...', 'Describe objects', 'Huraikan objek', ['eyes'], 'starter', { s: 'see', i: ['lion', 'giraffe', 'zebra', 'penguin', 'owl', 'sun'] }),
+  L('I See...', 'Saya Nampak...', 'Describe objects', 'Huraikan objek', ['eyes'], 'starter', { s: 'see', i: ['lion', 'giraffe', 'zebra', 'elephant', 'monkey', 'penguin'] }),
   L('I Like...', 'Saya Suka...', 'Express preferences', 'Nyatakan pilihan', ['like'], 'starter', { s: 'like', i: ['durian', 'banana', 'pizza', 'panda', 'swing', 'book'] }),
   L('I Have...', 'Saya Ada...', 'Communicate possession', 'Sampaikan pemilikan', ['my'], 'starter', { s: 'have', i: ['ball', 'hat', 'bag', 'teddy', 'book', 'pencil'] }),
   L('I Am...', 'Saya...', 'Describe oneself', 'Huraikan diri', ['happy'], 'starter', { s: 'am', i: ['happy', 'tired', 'sad', 'scared', 'angry', 'sick'] }),

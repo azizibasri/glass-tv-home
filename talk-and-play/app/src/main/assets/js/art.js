@@ -139,7 +139,8 @@ function charDrawn(kind, mood) {
 
 /** Round avatar (like the character picker row). */
 function avatarHTML(kind, cls) {
-  return `<span class="avatar ${cls || ''}" data-char="${kind}">${charSVG(kind)}</span>`;
+  const face = typeof CHAR_IMG !== 'undefined' && CHAR_IMG.has(kind) ? `<img class="avface" src="img/avatar-${kind}.webp" alt="" draggable="false">` : charSVG(kind);
+  return `<span class="avatar ${cls || ''}" data-char="${kind}">${face}</span>`;
 }
 
 /** A floating island (world map), shaded like a 3D model: faceted rock underside, grass slab, soft glow. */
