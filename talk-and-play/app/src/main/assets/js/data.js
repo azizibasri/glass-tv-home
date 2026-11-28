@@ -81,12 +81,15 @@ Object.assign(VOCAB_RAW, {
   elephant: ['🐘', 'Elephant', 'Gajah', 'Pawoo!'], rhino: ['🦏', 'Rhino', 'Badak'], donkey: ['🫏', 'Donkey', 'Keldai', 'Hee-haw!'],
   monkey: ['🐒', 'Monkey', 'Monyet', 'Ooh ooh ah ah!'], sloth: ['🦥', 'Sloth', 'Sloth'], squirrel: ['🐿️', 'Squirrel', 'Tupai'],
   hedgehog: ['🦔', 'Hedgehog', 'Landak'], seal: ['🦭', 'Seal', 'Anjing laut'], raccoon: ['🦝', 'Raccoon', 'Rakun'],
+  lemon: ['🍋', 'Lemon', 'Limau'], blueberry: ['🫐', 'Blueberry', 'Beri biru'], dragonfruit: ['🐉', 'Dragon fruit', 'Buah naga'],
+  coconut: ['🥥', 'Coconut', 'Kelapa'], fig: ['🟣', 'Fig', 'Buah tin'], pomegranate: ['🔴', 'Pomegranate', 'Delima'], greenapple: ['🍏', 'Green apple', 'Epal hijau'],
+  candy: ['🍬', 'Sweets', 'Gula-gula'], peace: ['✌️', 'Peace', 'Damai'], storm: ['⛈️', 'Storm', 'Ribut'], alien: ['👽', 'Alien', 'Makhluk asing'],
   robot: ['🤖', 'Robot', 'Robot'], gift: ['🎁', 'Present', 'Hadiah'], fire: ['🔥', 'Fire', 'Api'],
 });
 const VOCAB = {};
 for (const [id, v] of Object.entries(VOCAB_RAW)) VOCAB[id] = { id, e: v[0], en: v[1], ms: v[2], snd: v[3] || null };
 /* Clay pictures cut from the family's artwork (assets/img/<id>.webp); other words keep their emoji. */
-const SPRITES = new Set(['apple', 'avocado', 'balloon', 'banana', 'big', 'bird', 'blocks', 'burger', 'camel', 'cat', 'cloud', 'cookie', 'cow', 'crab', 'crocodile', 'donkey', 'duck', 'durian', 'elephant', 'fire', 'flamingo', 'fox', 'fries', 'frog', 'gift', 'giraffe', 'goat', 'gorilla', 'grapes', 'hedgehog', 'hippo', 'horse', 'kangaroo', 'koala', 'lion', 'lollipop', 'mango', 'monkey', 'moon', 'octopus', 'orange', 'owl', 'panda', 'peach', 'peacock', 'pear', 'penguin', 'pig', 'pineapple', 'pizza', 'pumpkin', 'rabbit', 'raccoon', 'rhino', 'robot', 'seal', 'sheep', 'sleep', 'sloth', 'squirrel', 'star', 'strawberry', 'sun', 'teddy', 'turtle', 'water', 'watermelon', 'yes', 'zebra']);
+const SPRITES = new Set(['alien', 'apple', 'avocado', 'balloon', 'banana', 'big', 'bird', 'blocks', 'blueberry', 'burger', 'camel', 'candy', 'cat', 'cloud', 'coconut', 'cookie', 'cow', 'crab', 'crocodile', 'donkey', 'dragonfruit', 'duck', 'durian', 'elephant', 'fig', 'fire', 'flamingo', 'fox', 'fries', 'frog', 'gift', 'giraffe', 'goat', 'gorilla', 'grapes', 'greenapple', 'hedgehog', 'hippo', 'horse', 'kangaroo', 'koala', 'lemon', 'lion', 'lollipop', 'mango', 'monkey', 'moon', 'octopus', 'orange', 'owl', 'panda', 'peace', 'peach', 'peacock', 'pear', 'penguin', 'pig', 'pineapple', 'pizza', 'pomegranate', 'pumpkin', 'rabbit', 'raccoon', 'rain', 'rhino', 'robot', 'seal', 'sheep', 'sleep', 'sloth', 'squirrel', 'star', 'storm', 'strawberry', 'sun', 'teddy', 'turtle', 'water', 'watermelon', 'yes', 'zebra']);
 /* The five friends are clay figures too (assets/img/char-<kind>.webp). */
 const CHAR_IMG = new Set(['toto', 'mimi', 'bobo', 'kiki', 'lala']);
 
@@ -192,7 +195,7 @@ const LEVELS = [
   L('All Finished', 'Sudah Habis', 'Communicate FINISHED', 'Sampaikan SUDAH', ['finished'], 'request', { t: 'finished', gift: 'trophy', btn: ['finished', 'more', 'help', 'stop'], scene: 'finish' }),
   L('Help Me', 'Tolong Saya', 'Request HELP', 'Minta TOLONG', ['help'], 'request', { t: 'help', gift: 'juice', btn: ['help', 'more', 'stop', 'no'], scene: 'stuck' }),
   L('Yes or No', 'Ya atau Tidak', 'Express agreement and refusal', 'Setuju dan menolak', ['yes', 'no'], 'yesno', { i: ['apple', 'shoes', 'cookie', 'sock'] }),
-  L('Choose Your Favourite', 'Pilih Kegemaran', 'Choose between two options', 'Pilih antara dua', ['like'], 'choice', { pairs: [['apple', 'banana'], ['durian', 'watermelon'], ['ball', 'car'], ['lion', 'panda']] }),
+  L('Choose Your Favourite', 'Pilih Kegemaran', 'Choose between two options', 'Pilih antara dua', ['like'], 'choice', { pairs: [['apple', 'banana'], ['durian', 'watermelon'], ['lemon', 'mango'], ['lion', 'panda']] }),
   L('Stop Please', 'Berhenti, Tolong', 'Communicate STOP', 'Sampaikan BERHENTI', ['stop'], 'request', { t: 'stop', btn: ['stop', 'more', 'help', 'yes'], scene: 'spin' }),
   L('My Little Shop', 'Kedai Kecil Saya', 'Practice functional requests', 'Latih permintaan harian', ['want', 'more', 'finished'], 'starter', { s: 'can', i: ['apple', 'milk', 'cookie', 'juice', 'bread', 'banana'], scene: '🏪' }),
 
@@ -240,7 +243,7 @@ const LEVELS = [
   L('I Am Tired', 'Saya Penat', 'Communicate tiredness', 'Sampaikan penat', ['tired'], 'request', { t: 'tired', gift: 'bed', btn: ['tired', 'happy', 'more', 'help'], scene: 'tired' }),
   L('I Feel Sick', 'Saya Sakit', 'Communicate discomfort', 'Sampaikan rasa tidak selesa', ['sick'], 'request', { t: 'sick', gift: 'hug', btn: ['sick', 'happy', 'help', 'more'], scene: 'sick' }),
   L('I Need a Break', 'Saya Perlu Rehat', 'Request a break', 'Minta rehat', ['break'], 'request', { t: 'break', gift: 'break', btn: ['break', 'more', 'yes', 'help'], scene: 'busy' }),
-  L('I Like It', 'Saya Suka', 'Express enjoyment', 'Nyatakan suka', ['like'], 'starter', { s: 'like', i: ['icecream', 'strawberry', 'balloon', 'watermelon', 'teddy', 'swing'] }),
+  L('I Like It', 'Saya Suka', 'Express enjoyment', 'Nyatakan suka', ['like'], 'starter', { s: 'like', i: ['candy', 'strawberry', 'balloon', 'watermelon', 'teddy', 'swing'] }),
   L("I Don't Like It", 'Saya Tak Suka', 'Express dislikes', 'Nyatakan tidak suka', ['dislike'], 'likeno', { i: ['rain', 'broccoli', 'noise', 'bath'] }),
   L('My Feelings Story', 'Cerita Perasaan Saya', 'Select and communicate feelings', 'Pilih dan sampaikan perasaan', ['happy', 'sad', 'tired'], 'starter', { s: 'feel', i: ['happy', 'sad', 'angry', 'scared', 'tired', 'sick'] }),
 
@@ -259,7 +262,7 @@ const LEVELS = [
   // World 9: Sentence Castle (81–90)
   L('I Want...', 'Saya Mahu...', 'Build requests', 'Bina permintaan', ['want'], 'starter', { s: 'want', i: ['milk', 'apple', 'ball', 'teddy', 'juice', 'bread'] }),
   L('I See...', 'Saya Nampak...', 'Describe objects', 'Huraikan objek', ['eyes'], 'starter', { s: 'see', i: ['lion', 'giraffe', 'zebra', 'elephant', 'monkey', 'penguin'] }),
-  L('I Like...', 'Saya Suka...', 'Express preferences', 'Nyatakan pilihan', ['like'], 'starter', { s: 'like', i: ['durian', 'banana', 'pizza', 'panda', 'swing', 'book'] }),
+  L('I Like...', 'Saya Suka...', 'Express preferences', 'Nyatakan pilihan', ['like'], 'starter', { s: 'like', i: ['durian', 'dragonfruit', 'pizza', 'panda', 'coconut', 'robot'] }),
   L('I Have...', 'Saya Ada...', 'Communicate possession', 'Sampaikan pemilikan', ['my'], 'starter', { s: 'have', i: ['ball', 'hat', 'bag', 'teddy', 'book', 'pencil'] }),
   L('I Am...', 'Saya...', 'Describe oneself', 'Huraikan diri', ['happy'], 'starter', { s: 'am', i: ['happy', 'tired', 'sad', 'scared', 'angry', 'sick'] }),
   L('Where Is It?', 'Di Mana?', 'Ask about locations', 'Tanya lokasi', ['ball'], 'starter', { s: 'where', i: ['ball', 'cat', 'teddy', 'shoes'], reveal: true }),

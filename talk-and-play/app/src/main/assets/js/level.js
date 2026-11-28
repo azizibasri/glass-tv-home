@@ -576,7 +576,8 @@ const EN_ARTICLE = { apple: 'an apple', egg: 'an egg', banana: 'a banana', cooki
   bread: 'some bread', water: 'some water', rice: 'some rice', noodles: 'some noodles', icecream: 'some ice cream', help: 'help',
   pizza: 'pizza', burger: 'a burger', fries: 'fries', pineapple: 'a pineapple' };
 const EN_PLURAL = { car: 'cars', dog: 'dogs', banana: 'bananas', book: 'books', swing: 'the swing', ball: 'balls', balloon: 'balloons', teddy: 'my teddy', icecream: 'ice cream',
-  durian: 'durian', pizza: 'pizza', panda: 'pandas', strawberry: 'strawberries', watermelon: 'watermelon' };
+  durian: 'durian', pizza: 'pizza', panda: 'pandas', strawberry: 'strawberries', watermelon: 'watermelon',
+  dragonfruit: 'dragon fruit', coconut: 'coconuts', candy: 'sweets', robot: 'robots' };
 function sentenceFor(key, id) {
   const st = STARTERS[key], v = VOCAB[id];
   let xen = lw(id, 'en');
