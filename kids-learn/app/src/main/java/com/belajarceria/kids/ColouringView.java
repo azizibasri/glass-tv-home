@@ -174,15 +174,22 @@ final class ColouringView extends View {
     float[] centreOf(int i) {
         android.graphics.RectF b = new android.graphics.RectF();
         page.parts[i].path.computeBounds(b, true);
-        // a point inside the part: try the centre of its bounds, then search a small grid
-        for (int k = 0; k < 25; k++) {
-            float fx = b.left + b.width() * (0.5f + ((k % 5) - 2) * 0.12f);
-            float fy = b.top + b.height() * (0.5f + ((k / 5) - 2) * 0.12f);
+        // a point that is on this part and not under a later one, as near the middle of its bounds as possible
+        // (left and right arms are one part: their middle is on the body, so search the whole box)
+        float best = Float.MAX_VALUE, bx = b.centerX(), by = b.centerY();
+        for (int k = 0; k < 21 * 21; k++) {
+            float fx = b.left + b.width() * (0.025f + 0.95f * (k % 21) / 20f);
+            float fy = b.top + b.height() * (0.025f + 0.95f * (k / 21) / 20f);
             int gx = (int) (fx * GRID), gy = (int) (fy * GRID);
             boolean top = regions[i] != null && regions[i].contains(gx, gy);
             for (int j = i + 1; top && j < regions.length; j++) if (regions[j].contains(gx, gy)) top = false;
-            if (top) return new float[]{dx + fx * scale, dy + fy * scale};
+            float d = (fx - b.centerX()) * (fx - b.centerX()) + (fy - b.centerY()) * (fy - b.centerY());
+            if (top && d < best) {
+                best = d;
+                bx = fx;
+                by = fy;
+            }
         }
-        return new float[]{dx + b.centerX() * scale, dy + b.centerY() * scale};
+        return new float[]{dx + bx * scale, dy + by * scale};
     }
 }

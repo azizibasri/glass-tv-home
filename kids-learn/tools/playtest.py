@@ -100,8 +100,30 @@ def shot(name):
     print(f"  screenshot {name}.png")
 
 
+LOG = None
+_stream = None
+
+
+def start_log():
+    """Streams the app's log into a file for the whole run: the phone's own log buffer wraps on a long run and
+    drops the early events, a file doesn't."""
+    global LOG, _stream
+    LOG = os.path.join(OUT, "events.log")
+    first = _stream is None
+    if first:
+        open(LOG, "w").close()
+    # after a dropped connection, carry on from now rather than dumping the whole buffer again
+    args = ["adb", "logcat", "-s", "Ceria:I"] + ([] if first else ["-T", "1"])
+    _stream = subprocess.Popen(args, stdout=open(LOG, "a"), stderr=subprocess.DEVNULL)
+
+
 def events():
-    return [l.split(": ", 1)[-1].strip() for l in adb("logcat", "-d", "-s", "Ceria:I").splitlines() if "Ceria" in l]
+    if _stream is not None and _stream.poll() is not None:
+        start_log()
+    if LOG is None or not os.path.exists(LOG):
+        return [l.split(": ", 1)[-1].strip() for l in adb("logcat", "-d", "-s", "Ceria:I").splitlines() if "Ceria" in l]
+    with open(LOG, encoding="utf-8", errors="replace") as f:
+        return [l.split(": ", 1)[-1].strip() for l in f if "Ceria" in l]
 
 
 def count(prefix, since=0):
@@ -568,6 +590,8 @@ def main():
     # The app logs every screen's layout for this test: a bigger log keeps a long run's events from wrapping away.
     adb("logcat", "-G", "16M")
     adb("logcat", "-c")
+    start_log()
+    time.sleep(1)
     sh(f"am start -S -W -n {PKG}/.MainActivity")
     time.sleep(6)
     rec = record("playtest")
@@ -631,6 +655,8 @@ def main():
         f.write("\nEvents logged by the app:\n" + "\n".join(events()) + "\n")
     failed = [c for c in checks if not c[1]]
     print(f"\n{len(checks) - len(failed)} of {len(checks)} checks passed")
+    if _stream is not None:
+        _stream.terminate()
     sys.exit(1 if failed else 0)
 
 
