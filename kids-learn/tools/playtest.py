@@ -582,6 +582,7 @@ def stop(rec, name):
         rec.kill()
     time.sleep(3)
     adb("pull", f"/sdcard/{name}.mp4", os.path.join(OUT, f"{name}.mp4"))
+    sh(f"rm -f /sdcard/{name}.mp4")  # keep the emulator's storage free
 
 
 def main():
@@ -630,9 +631,6 @@ def main():
     play_music()
     stop(rec, "music")
 
-    rec = record("colouring")
-    play_colouring()
-    stop(rec, "colouring")
 
     rec = record("exam")
     time.sleep(1)
@@ -646,6 +644,10 @@ def main():
     rec = record("babies")
     play_babies()
     stop(rec, "babies")
+
+    rec = record("colouring")
+    play_colouring()
+    stop(rec, "colouring")
 
     crash = adb("logcat", "-d", "-b", "crash")
     check("No crash", PKG not in crash, crash.strip()[:300])

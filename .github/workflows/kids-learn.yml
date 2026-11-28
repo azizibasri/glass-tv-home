@@ -66,6 +66,11 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          # a long play-test with screen recordings: more memory and disk, or the emulator gives out part-way
+          ram-size: 4096M
+          heap-size: 576M
+          disk-size: 6000M
+          cores: 4
           disable-animations: false
           script: |
             sh kids-learn/tools/screenshots.sh belajar-ceria.apk shots
