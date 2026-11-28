@@ -145,10 +145,11 @@ final class ColouringScreen extends Screen {
         if (!spongeOn) MainActivity.log("colour crayon " + ColouringBook.COLOUR_NAMES[i]);
     }
 
+    /** The chosen crayon wears a dark ring, so it stands out on the light panel. */
     private static GradientDrawable ring(int colour) {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
-        g.setStroke(Ui.dp(4), Ui.WHITE);
+        g.setStroke(Ui.dp(3), 0xFF2B2D42);
         g.setColor(0x00000000);
         return g;
     }
