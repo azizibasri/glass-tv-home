@@ -37,6 +37,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        openTestLog();
         Ui.init(this);
         Theme.load(this);
         String theme = getIntent().getStringExtra("theme"); // for screenshots: --es theme hero
@@ -323,8 +324,36 @@ public final class MainActivity extends Activity {
     }
 
     /** One line per game event in logcat (tag Ceria), so automated tests can check what happened. */
+    /** While being tested (a "test-log" file exists in the app's folder), events also go to events.txt there. */
+    private static java.io.Writer testLog;
+
     static void log(String event) {
         Log.i("Ceria", event);
+        if (testLog != null) {
+            try {
+                testLog.write(event);
+                testLog.write('\n');
+                testLog.flush();
+            } catch (java.io.IOException e) {
+                testLog = null;
+            }
+        }
+    }
+
+    /**
+     * The automated play-test reads the app's events from a file: on a long run, Android's own log drops some of
+     * them. Only when the test has put a "test-log" marker in the app's folder; a family's phone never has one.
+     */
+    private void openTestLog() {
+        if (testLog != null) return;
+        java.io.File dir = getExternalFilesDir(null);
+        if (dir == null || !new java.io.File(dir, "test-log").exists()) return;
+        try {
+            testLog = new java.io.OutputStreamWriter(
+                    new java.io.FileOutputStream(new java.io.File(dir, "events.txt"), true), "UTF-8");
+        } catch (java.io.IOException ignored) {
+            // no file: the test falls back to Android's log
+        }
     }
 
     @Override

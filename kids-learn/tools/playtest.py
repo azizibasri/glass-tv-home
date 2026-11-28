@@ -100,30 +100,30 @@ def shot(name):
     print(f"  screenshot {name}.png")
 
 
-LOG = None
-_stream = None
+APP_DIR = f"/sdcard/Android/data/{PKG}/files"
+_file_log = False
 
 
 def start_log():
-    """Streams the app's log into a file for the whole run: the phone's own log buffer wraps on a long run and
-    drops the early events, a file doesn't."""
-    global LOG, _stream
-    LOG = os.path.join(OUT, "events.log")
-    first = _stream is None
-    if first:
-        open(LOG, "w").close()
-    # after a dropped connection, carry on from now rather than dumping the whole buffer again
-    args = ["adb", "logcat", "-s", "Ceria:I"] + ([] if first else ["-T", "1"])
-    _stream = subprocess.Popen(args, stdout=open(LOG, "a"), stderr=subprocess.DEVNULL)
+    """Asks the app to write its events to a file as well: on a long run Android's own log drops some of them.
+    The app looks for a "test-log" marker in its folder when it starts."""
+    global _file_log
+    sh(f"am start -W -n {PKG}/.MainActivity")  # the app makes its folder
+    time.sleep(3)
+    sh(f"rm -f {APP_DIR}/events.txt; touch {APP_DIR}/test-log")
+    _file_log = "test-log" in sh(f"ls {APP_DIR}")
+    print("  events: " + ("the app's own file" if _file_log else "Android's log"))
+
+
+def stop_log():
+    sh(f"rm -f {APP_DIR}/test-log")
 
 
 def events():
-    if _stream is not None and _stream.poll() is not None:
-        start_log()
-    if LOG is None or not os.path.exists(LOG):
-        return [l.split(": ", 1)[-1].strip() for l in adb("logcat", "-d", "-s", "Ceria:I").splitlines() if "Ceria" in l]
-    with open(LOG, encoding="utf-8", errors="replace") as f:
-        return [l.split(": ", 1)[-1].strip() for l in f if "Ceria" in l]
+    if _file_log:
+        out = adb("exec-out", f"cat {APP_DIR}/events.txt")
+        return [l.strip() for l in out.splitlines() if l.strip()]
+    return [l.split(": ", 1)[-1].strip() for l in adb("logcat", "-d", "-s", "Ceria:I").splitlines() if "Ceria" in l]
 
 
 def count(prefix, since=0):
@@ -655,8 +655,7 @@ def main():
         f.write("\nEvents logged by the app:\n" + "\n".join(events()) + "\n")
     failed = [c for c in checks if not c[1]]
     print(f"\n{len(checks) - len(failed)} of {len(checks)} checks passed")
-    if _stream is not None:
-        _stream.terminate()
+    stop_log()
     sys.exit(1 if failed else 0)
 
 
